@@ -33,6 +33,9 @@ export class NavigationHistory {
   readonly goingBack = this.pending.asReadonly();
   readonly travel = signal<'forward' | 'back' | 'none'>('none');
 
+  /** True when the person comes back to a page already seen. */
+  readonly returning = signal(false);
+
   constructor() {
     this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof NavigationStart) {
@@ -42,6 +45,7 @@ export class NavigationHistory {
         else if (!this.initialized || extras?.replaceUrl || extras?.skipLocationChange)
           this.pendingDepth = this.depth;
         else this.pendingDepth = this.depth + 1;
+        this.returning.set(event.navigationTrigger === 'popstate');
         this.travel.set(this.travelFor(event));
       } else if (event instanceof NavigationEnd) {
         this.currentUrl = event.urlAfterRedirects.split(/[?#]/)[0];

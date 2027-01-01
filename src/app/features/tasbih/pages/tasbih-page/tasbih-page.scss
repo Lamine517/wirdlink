@@ -122,3 +122,41 @@
 .tasbih__own-hint {
   max-width: 28ch;
 }
+
+.tasbih__ours {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  padding: var(--space-16);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-large);
+  background: var(--color-bg-surface);
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+
+  svg {
+    width: 132px;
+    max-width: 100%;
+    overflow: visible;
+  }
+}
+
+.tasbih__ours-string {
+  fill: none;
+  stroke: #b57d12;
+  stroke-width: 2;
+}
+
+.tasbih__ours-bead {
+  fill: var(--color-bg-muted);
+  stroke: var(--color-progress-empty);
+  stroke-width: 2;
+
+  &--said {
+    fill: #fbc55d;
+    stroke: #b57d12;
+  }
+}

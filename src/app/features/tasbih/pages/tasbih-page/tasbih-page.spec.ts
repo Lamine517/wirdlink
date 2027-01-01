@@ -148,7 +148,7 @@ describe('Tasbih interaction', () => {
     expect(root.querySelector('.counter')).toBeNull();
     expect(root.querySelector('.tasbih__quantity')!.textContent).toContain('3');
     expect(localStorage.getItem('wirdlink.tasbih-options.v1')).toContain('"own":true');
-    click(harness, '.tasbih__count-here');
+    click(harness, '.tasbih__ours');
     expect(root.querySelector('.counter')).not.toBeNull();
     click(harness, '.tasbih__own');
     click(harness, '.tasbih__finish');

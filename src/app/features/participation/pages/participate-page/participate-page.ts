@@ -23,7 +23,6 @@ import {
   GuestAccessError,
   WirdAuthor,
 } from '../../../../core/services/frontend-gateway';
-import { DecimalPipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -44,7 +43,6 @@ import { Icon } from '../../../../shared/components/icon/icon';
     WirdHeader,
     ReactiveFormsModule,
     RouterLink,
-    DecimalPipe,
     QuantityPicker,
     ProgressBar,
     WirdTabs,

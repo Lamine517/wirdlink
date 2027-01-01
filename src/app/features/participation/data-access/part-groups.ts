@@ -64,9 +64,7 @@ export function sortByState(
   );
 }
 
-export type PartPeriod = 'today' | 'yesterday' | 'week' | 'month' | 'older';
 export type PartPeriodFilter = 'all' | 'today' | 'week' | 'month';
-export const PART_PERIODS: PartPeriod[] = ['today', 'yesterday', 'week', 'month', 'older'];
 
 function shiftDay(iso: string, days: number): string {
   const [year, month, day] = iso.split('-').map(Number);
@@ -88,16 +86,6 @@ export function lastPartDay(group: PartGroup): string | null {
     if (!latest || day > latest) latest = day;
   }
   return latest;
-}
-
-export function partPeriod(group: PartGroup, today: string): PartPeriod {
-  const day = lastPartDay(group);
-  if (!day) return 'older';
-  if (day >= today) return 'today';
-  if (day === shiftDay(today, -1)) return 'yesterday';
-  if (day >= weekStart(today)) return 'week';
-  if (day.slice(0, 7) === today.slice(0, 7)) return 'month';
-  return 'older';
 }
 
 export function matchesPartPeriod(

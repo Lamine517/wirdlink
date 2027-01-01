@@ -30,6 +30,19 @@
     max(var(--space-16), env(safe-area-inset-left));
 }
 
+.first-wait {
+  margin: 30vh 0 0;
+  color: var(--color-text-secondary);
+  text-align: center;
+  // A fast page never shows it.
+  animation: first-wait 200ms 400ms both;
+}
+@keyframes first-wait {
+  from {
+    opacity: 0;
+  }
+}
+
 .bottom-nav {
   flex-shrink: 0;
   width: 100%;

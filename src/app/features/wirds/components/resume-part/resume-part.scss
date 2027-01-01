@@ -40,21 +40,6 @@
 }
 
 .resume__beads {
-  width: 96px;
-  overflow: visible;
-
-  text {
-    fill: #fff;
-    font-size: 27px;
-    font-weight: 800;
-    text-anchor: middle;
-  }
-}
-
-.resume__bead {
-  fill: #4f95a5;
-
-  &--said {
-    fill: #fbc55d;
-  }
+  --bead-ring-empty: #4f95a5;
+  --bead-ring-text: #fff;
 }

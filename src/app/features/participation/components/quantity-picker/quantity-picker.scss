@@ -7,6 +7,7 @@
 
 .quantity-counter {
   @include mixins.flex-row;
+  margin-top: var(--space-12);
 
   &__input {
     min-width: 0;
@@ -17,6 +18,14 @@
     font-weight: tokens.$font-weight-extrabold;
     color: var(--color-primary);
     border: 2px solid var(--color-primary);
+    // Our own minus and plus buttons replace the small browser arrows.
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      appearance: none;
+      margin: 0;
+    }
   }
 
   &__button {
@@ -37,8 +46,14 @@
   flex-wrap: wrap;
   gap: var(--space-8);
 
+  & + & {
+    margin-top: var(--space-8);
+  }
+
   .button {
-    flex: 1;
+    flex: 1 1 88px;
+    padding-inline: var(--space-8);
+    font-size: 1.125rem;
   }
 }
 
@@ -56,11 +71,4 @@
 }
 .quantity-error app-icon {
   flex-shrink: 0;
-}
-
-#quantity-hint {
-  margin: 8px 0 12px;
-  text-align: center;
-  font-size: var(--font-size-small);
-  color: var(--color-text-secondary);
 }

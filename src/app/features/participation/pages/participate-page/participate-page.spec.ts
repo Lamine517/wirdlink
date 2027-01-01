@@ -2,6 +2,7 @@ import { WIRD_TEST_PROVIDER } from '../../../../testing/wird-fixtures.spec';
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { appConfig } from '../../../../app.config';
+import { chosenQuantity, quantityField } from '../../../../testing/quantity-field.spec';
 import { WirdStore } from '../../../../core/wird-store';
 
 describe('Guided participation form', () => {
@@ -17,7 +18,7 @@ describe('Guided participation form', () => {
   afterEach(() => localStorage.removeItem('wirdlink.parts.v1'));
 
   function enterQuantity(value: string): void {
-    const input = harness.routeNativeElement!.querySelector<HTMLInputElement>('#quantity')!;
+    const input = quantityField(harness);
     input.value = value;
     input.dispatchEvent(new Event('input'));
     harness.detectChanges();
@@ -29,7 +30,8 @@ describe('Guided participation form', () => {
 
   it('starts ready with the smallest suggestion and guides an emptied field', () => {
     harness.detectChanges();
-    const input = harness.routeNativeElement!.querySelector<HTMLInputElement>('#quantity')!;
+    expect(chosenQuantity(harness)).toBe('50');
+    const input = quantityField(harness);
     expect(input.value).toBe('50');
     expect(submitButton()?.disabled).toBeFalse();
     expect(harness.routeNativeElement!.querySelector('#quantity-error')).toBeNull();
@@ -103,7 +105,7 @@ describe('Guided participation form', () => {
     enterQuantity('10');
     expect(ring.getAttribute('aria-valuenow')).toBe('600');
     expect(
-      harness.routeNativeElement!.querySelector('.participation-summary__stats')?.textContent,
+      harness.routeNativeElement!.querySelector('.participation-summary__left')?.textContent,
     ).toContain('400');
     expect(submitButton()?.disabled).toBeFalse();
   });
@@ -114,18 +116,14 @@ describe('Guided participation form', () => {
         ...harness.routeNativeElement!.querySelectorAll<HTMLButtonElement>(
           'app-quantity-picker .choice-list button',
         ),
-      ].filter((button) => button.value !== 'all');
+      ].filter((button) => !['all', 'other'].includes(button.value));
     expect(suggestions().map((button) => button.textContent?.trim())).toEqual(['50', '100', '200']);
     suggestions()[1].click();
     harness.detectChanges();
-    expect(harness.routeNativeElement!.querySelector<HTMLInputElement>('#quantity')!.value).toBe(
-      '100',
-    );
+    expect(chosenQuantity(harness)).toBe('100');
     suggestions()[1].click();
     harness.detectChanges();
-    expect(harness.routeNativeElement!.querySelector<HTMLInputElement>('#quantity')!.value).toBe(
-      '100',
-    );
+    expect(chosenQuantity(harness)).toBe('100');
     store.reserve('salat-nabi', 363, '');
     harness.detectChanges();
     expect(suggestions().map((button) => button.textContent?.trim())).toEqual(['5', '10', '20']);
@@ -145,7 +143,7 @@ describe('Repeated participation submissions', () => {
   afterEach(() => localStorage.removeItem('wirdlink.parts.v1'));
   it('creates only one reservation when a form is submitted twice before navigation completes', async () => {
     const harness = await RouterTestingHarness.create('/wird/salat-nabi');
-    const quantity = harness.routeNativeElement!.querySelector<HTMLInputElement>('#quantity')!;
+    const quantity = quantityField(harness);
     quantity.value = '10';
     quantity.dispatchEvent(new Event('input'));
     harness.detectChanges();

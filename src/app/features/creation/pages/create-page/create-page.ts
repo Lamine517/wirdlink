@@ -18,10 +18,12 @@ import {
 } from '../../data-access/creation-draft';
 import {
   AppConfig,
+  DEFAULT_TEMPLATES,
   TemplateIcon,
   templateDescription,
   templateExplanation,
 } from '../../../../core/config/app-config';
+import { WRITTEN_TEMPLATES } from '../../data-access/written-templates';
 import { I18nService } from '../../../../core/services/i18n';
 
 type TemplateChoice = DraftTemplate & { icon: TemplateIcon | 'plus' };
@@ -39,7 +41,9 @@ export class CreatePage {
   private readonly locale = inject(I18nService).locale;
   protected readonly templates = computed<TemplateChoice[]>(() => [
     { ...CUSTOM_TEMPLATE, icon: 'plus' },
-    ...this.config.templates(),
+    ...(this.config.templates() === DEFAULT_TEMPLATES
+      ? WRITTEN_TEMPLATES
+      : this.config.templates()),
   ]);
   private readonly replacementSheet = viewChild.required<BottomSheet>('replacementSheet');
   private readonly pendingTemplate = signal<DraftTemplate | null>(null);

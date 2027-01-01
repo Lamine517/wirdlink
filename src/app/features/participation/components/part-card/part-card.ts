@@ -2,21 +2,16 @@ import { Translate } from '../../../../shared/pipes/translate';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { AppConfig } from '../../../../core/config/app-config';
 import { RouterLink } from '@angular/router';
-import { DecimalPipe } from '@angular/common';
 import { Part } from '../../../../core/wird-store';
-import { PartGroup, PartState, groupState } from '../../data-access/part-groups';
+import { PartGroup } from '../../data-access/part-groups';
 import { TasbihOptions } from '../../../tasbih/data-access/tasbih-options';
+import { BeadRing } from '../../../../shared/components/bead-ring/bead-ring';
 import { Icon } from '../../../../shared/components/icon/icon';
 
-export const PART_STATE_LABELS: Record<PartState, string> = {
-  taken: 'À lire',
-  progress: 'En cours',
-  done: 'Fini',
-};
-
+/** The shares of one wird that are still to read. */
 @Component({
   selector: 'app-part-card',
-  imports: [Translate, DecimalPipe, Icon, RouterLink],
+  imports: [Translate, BeadRing, Icon, RouterLink],
   templateUrl: './part-card.html',
   styleUrl: './part-card.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,6 +24,4 @@ export class PartCard {
   protected readonly tasbih = computed(() => this.config.features().tasbih);
   private readonly config = inject(AppConfig);
   protected readonly options = inject(TasbihOptions);
-  protected readonly state = computed(() => groupState(this.group(), this.progress()));
-  protected readonly stateLabel = computed(() => PART_STATE_LABELS[this.state()]);
 }

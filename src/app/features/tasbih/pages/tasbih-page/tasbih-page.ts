@@ -18,6 +18,13 @@ import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-s
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
 import { Icon } from '../../../../shared/components/icon/icon';
 
+/** Beads laid on the curve M0 14 Q60 62 120 14, with a gap where the thumb passes. */
+const PREVIEW_BEADS = [0.08, 0.22, 0.36, 0.64, 0.78, 0.92].map((t) => ({
+  x: 120 * t,
+  y: 14 + 96 * t * (1 - t),
+  said: t < 0.5,
+}));
+
 @Component({
   selector: 'app-tasbih-page',
   imports: [
@@ -61,6 +68,7 @@ export class TasbihPage {
   );
   protected readonly round = computed(() => Math.max(1, Math.ceil(this.count() / ROUND)));
   protected readonly rounds = computed(() => Math.ceil((this.part()?.quantity ?? 0) / ROUND));
+  protected readonly previewBeads = PREVIEW_BEADS;
   protected readonly confirmReset = signal(false);
   protected readonly finishing = signal(false);
   protected readonly error = signal('');

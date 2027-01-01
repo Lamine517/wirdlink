@@ -3,18 +3,7 @@
     <h2 id="resume-title">{{ 'Ma part en cours' | t }}</h2>
     <p class="resume__title" dir="auto">{{ title() }}</p>
   </div>
-  <svg class="resume__beads" viewBox="0 0 100 100" aria-hidden="true">
-    @for (bead of beads(); track $index) {
-      <circle
-        class="resume__bead"
-        [class.resume__bead--said]="bead.said"
-        [attr.cx]="bead.x"
-        [attr.cy]="bead.y"
-        r="5"
-      />
-    }
-    <text x="50" y="60">{{ part().quantity - count() }}</text>
-  </svg>
+  <app-bead-ring class="resume__beads" [total]="part().quantity" [count]="count()" />
   <a class="button button--accent" [routerLink]="['/mes-parts', part().id, 'compteur']">
     @if (own()) {
       <app-icon name="hand" [size]="24" />{{ 'Voir ma part' | t }}

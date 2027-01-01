@@ -30,39 +30,22 @@
     </p>
   }
   <section class="participation-summary" [attr.aria-label]="'Avancement du wird' | t">
-    <div class="participation-summary__head">
-      <p>
-        <strong>{{ store.completed(wird.id) | number }}</strong>
-        {{ 'lus sur {target}' | t: { target: wird.target } }}
+    @if (store.available(wird.id) > 0) {
+      <p class="participation-summary__left">
+        {{ 'Il reste {count} lectures' | t: { count: store.available(wird.id) } }}
       </p>
-      <span>{{ wird.recurrence | t }}</span>
-    </div>
+    }
     <app-progress-bar
       [title]="wird.title"
       [completed]="store.completed(wird.id)"
       [target]="wird.target"
     />
-    @if (store.completed(wird.id) < wird.target) {
-      <div class="participation-summary__stats">
-        <div class="participation-summary__stat">
-          <span class="participation-summary__dot" aria-hidden="true"></span>
-          <strong>{{ store.available(wird.id) | number }}</strong><span>{{
-            'encore à lire' | t
-          }}</span>
-        </div>
-        @if (wird.target - store.completed(wird.id) - store.available(wird.id) > 0) {
-          <div class="participation-summary__stat">
-            <span
-              class="participation-summary__dot participation-summary__dot--reserved"
-              aria-hidden="true"
-            ></span>
-            <strong>{{
-              wird.target - store.completed(wird.id) - store.available(wird.id) | number
-            }}</strong><span>{{ 'déjà pris' | t }}</span>
-          </div>
-        }
-      </div>
-    }
+    <div class="participation-summary__foot">
+      <span>{{
+        '{count} déjà lues sur {target}'
+          | t: { count: store.completed(wird.id), target: wird.target }
+      }}</span><span>{{ wird.recurrence | t }}</span>
+    </div>
   </section>
   @if (wird.audioUrl; as source) {
     <app-audio-player [source]="source" [title]="wird.title" />
@@ -86,8 +69,12 @@
 
   @if (store.available(wird.id) > 0) {
     <form [formGroup]="form" (ngSubmit)="reserve()" class="participation-form">
-      <label class="participation-form__label" for="quantity">{{ 'Ma part' | t }}</label>
+      <h2 class="participation-form__label" id="quantity-title">
+        {{ 'Combien voulez-vous lire ?' | t }}
+      </h2>
       <app-quantity-picker
+        role="group"
+        aria-labelledby="quantity-title"
         [target]="wird.target"
         [control]="quantity"
         [maximum]="store.available(wird.id)"
@@ -97,6 +84,7 @@
       ><input
         id="name"
         autocomplete="given-name"
+        enterkeyhint="done"
         maxlength="60"
         [placeholder]="'Ex. Awa' | t"
         [formControl]="name"

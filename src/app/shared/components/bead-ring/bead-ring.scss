@@ -1,0 +1,23 @@
+:host {
+  display: block;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+circle {
+  fill: var(--bead-ring-empty, var(--color-progress-empty));
+
+  &.said {
+    fill: #fbc55d;
+  }
+}
+
+text {
+  fill: var(--bead-ring-text, var(--color-primary));
+  font-weight: 800;
+  text-anchor: middle;
+}

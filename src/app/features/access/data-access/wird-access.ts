@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, InjectionToken, inject, signal } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { FRONTEND_GATEWAY } from '../../../core/services/frontend-gateway';
 import { WirdStore } from '../../../core/wird-store';
@@ -38,10 +38,25 @@ export class WirdAccess {
   }
 }
 
+/** Without an answer after this time, the home page offers to try again. */
+export const WIRD_WAIT = new InjectionToken<number>('WIRD_WAIT', {
+  providedIn: 'root',
+  factory: () => 15_000,
+});
+
+function within<T>(work: Promise<T>, wait: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('Too slow')), wait);
+  });
+  return Promise.race([work, late]).finally(() => clearTimeout(timer));
+}
+
 export const readableWird: CanActivateFn = async (route) => {
   const store = inject(WirdStore);
   const access = inject(WirdAccess);
   const router = inject(Router);
+  const wait = inject(WIRD_WAIT);
   const id = route.paramMap.get('id') ?? '';
   if (store.remote) {
     const known = store.wirds().some((wird) => wird.id === id);
@@ -49,7 +64,7 @@ export const readableWird: CanActivateFn = async (route) => {
       void store.ensure(id);
     } else {
       try {
-        await store.ensure(id);
+        await within(store.ensure(id), wait);
       } catch {
         return router.createUrlTree(['/'], { queryParams: { retry: 'true' } });
       }
