@@ -27,8 +27,16 @@
   display: grid;
   align-content: start;
   gap: var(--space-8);
-  min-height: 112px;
-  margin-top: var(--space-16);
+  // Always within reach, above the menu.
+  @media (min-height: 600px) {
+    position: sticky;
+    bottom: calc(var(--space-16) * -1);
+    z-index: 1;
+    margin-inline: calc(var(--space-16) * -1);
+    padding: var(--space-12) var(--space-16);
+    border-top: 1px solid var(--color-bg-muted);
+    background: var(--color-bg-app);
+  }
 }
 .participation-form__hint,
 .participation-form__guidance {
@@ -51,13 +59,32 @@ input[aria-invalid='true'] {
 }
 
 .participation-summary {
-  margin: 0 0 var(--space-32);
+  margin: var(--space-24) 0;
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-12);
+    margin-bottom: var(--space-12);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-small);
+
+    p {
+      margin: 0;
+    }
+
+    strong {
+      color: var(--color-primary);
+      font-size: 2rem;
+      line-height: 1;
+    }
+  }
 
   &__stats {
     display: flex;
-    justify-content: center;
     gap: var(--space-24);
-    margin-top: var(--space-20);
+    margin-top: var(--space-12);
   }
   &__stat {
     display: flex;
@@ -92,6 +119,8 @@ input[aria-invalid='true'] {
 
 .wird-text {
   white-space: pre-line;
+  // Each paragraph follows its own language: Arabic starts on the right.
+  unicode-bidi: plaintext;
   line-height: 1.5;
 }
 
@@ -112,4 +141,12 @@ input[aria-invalid='true'] {
   height: auto;
   object-fit: contain;
   border-radius: var(--radius-medium);
+}
+
+.report-link {
+  @include mixins.flex-row(var(--space-8), center);
+  min-height: 48px;
+  margin-top: var(--space-24);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
 }

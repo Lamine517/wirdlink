@@ -27,13 +27,31 @@ describe('Guided participation form', () => {
     return harness.routeNativeElement!.querySelector<HTMLButtonElement>('button[type="submit"]');
   }
 
-  it('starts with a disabled action, guidance and examples without an error', () => {
+  it('starts ready with the smallest suggestion and guides an emptied field', () => {
+    harness.detectChanges();
     const input = harness.routeNativeElement!.querySelector<HTMLInputElement>('#quantity')!;
+    expect(input.value).toBe('50');
+    expect(submitButton()?.disabled).toBeFalse();
+    expect(harness.routeNativeElement!.querySelector('#quantity-error')).toBeNull();
+    enterQuantity('');
     expect(input.value).toBe('');
     expect(input.placeholder).toBe('Ex. 10');
     expect(submitButton()?.disabled).toBeTrue();
-    expect(harness.routeNativeElement!.querySelector('#quantity-error')).toBeNull();
-    expect(harness.routeNativeElement!.textContent).toContain('Choisissez une quantité');
+    expect(harness.routeNativeElement!.textContent).toContain('Choisissez un nombre');
+  });
+
+  it('starts with the quantity taken last time when it is still available', async () => {
+    const part = { wirdId: 'salat-nabi', name: '', finished: true };
+    TestBed.inject(WirdStore).parts.set([
+      { ...part, id: 'old', quantity: 20, createdAt: '2026-01-01T10:00:00Z' },
+      { ...part, id: 'last', quantity: 70, createdAt: '2026-01-02T10:00:00Z' },
+    ]);
+    await harness.navigateByUrl('/');
+    await harness.navigateByUrl('/wird/salat-nabi');
+    harness.detectChanges();
+    expect(harness.routeNativeElement!.querySelector<HTMLInputElement>('#quantity')!.value).toBe(
+      '70',
+    );
   });
 
   it('enables the action only for valid quantities', () => {
@@ -66,6 +84,7 @@ describe('Guided participation form', () => {
 
   it('rejects implicit keyboard submission until valid and then reserves once', async () => {
     const form = harness.routeNativeElement!.querySelector('form')!;
+    enterQuantity('');
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     harness.detectChanges();
     expect(TestBed.inject(WirdStore).parts()).toEqual([]);
@@ -74,7 +93,7 @@ describe('Guided participation form', () => {
     await harness.fixture.whenStable();
     harness.detectChanges();
     expect(TestBed.inject(WirdStore).parts().length).toBe(1);
-    expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('Mes parts');
+    expect(harness.routeNativeElement!.querySelector('.counter')?.textContent).toContain('sur 10');
   });
   it('keeps collective completion distinct from the chosen quantity', () => {
     const ring = harness.routeNativeElement!.querySelector<HTMLElement>('[role="progressbar"]')!;

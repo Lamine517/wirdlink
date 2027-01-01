@@ -1,0 +1,10 @@
+<div
+  class="progress"
+  role="progressbar"
+  [attr.aria-label]="(title() ? title() + ', ' : '') + ('Lectures terminées' | t)"
+  [attr.aria-valuenow]="completed()"
+  [attr.aria-valuemax]="target()"
+  aria-valuemin="0"
+>
+  <span class="progress__done" [style.width.%]="percent()"></span>
+</div>

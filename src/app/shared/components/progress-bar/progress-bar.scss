@@ -1,0 +1,13 @@
+.progress {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--color-bg-muted);
+}
+
+.progress__done {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--color-primary);
+}

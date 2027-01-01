@@ -16,6 +16,10 @@ const WIRDS: AdminWird[] = [
     participants: 4,
     hidden: false,
     reason: '',
+    reportCount: 1,
+    reports: [
+      { reason: 'money', message: 'Demande un transfert', createdAt: '2026-11-12T10:00:00Z' },
+    ],
   },
   {
     id: 'b',
@@ -27,6 +31,8 @@ const WIRDS: AdminWird[] = [
     participants: 1,
     hidden: true,
     reason: 'Signalé',
+    reportCount: 0,
+    reports: [],
   },
 ];
 
@@ -44,9 +50,15 @@ describe('Admin wirds', () => {
   });
 
   it('hides a public wird with a reason and never shows private content', async () => {
-    const api = jasmine.createSpyObj<AdminApi>('AdminApi', ['wirds', 'hideWird', 'unhideWird']);
+    const api = jasmine.createSpyObj<AdminApi>('AdminApi', [
+      'wirds',
+      'hideWird',
+      'unhideWird',
+      'closeReports',
+    ]);
     api.wirds.and.resolveTo(WIRDS);
     api.hideWird.and.resolveTo();
+    api.closeReports.and.resolveTo();
     TestBed.configureTestingModule({
       imports: [AdminWirds],
       providers: [{ provide: AdminApi, useValue: api }],
@@ -60,7 +72,17 @@ describe('Admin wirds', () => {
     expect(cards[1].textContent).toContain('Wird avec code');
     expect(cards[1].textContent).toContain('Masqué · Signalé');
 
-    element.querySelectorAll<HTMLButtonElement>('.admin-wirds__filters button')[1].click();
+    const filters = element.querySelectorAll<HTMLButtonElement>('.admin-wirds__filters button');
+    filters[1].click();
+    fixture.detectChanges();
+    const reported = element.querySelector('.wird-row__reports')!;
+    expect(reported.textContent).toContain('Demande d’argent ou arnaque');
+    expect(reported.textContent).toContain('Demande un transfert');
+    reported.querySelector('button')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(api.closeReports).toHaveBeenCalledOnceWith(ID);
+    filters[2].click();
     fixture.detectChanges();
     expect(element.querySelectorAll('.admin-list li.surface-card').length).toBe(1);
     element.querySelectorAll<HTMLButtonElement>('.admin-wirds__filters button')[0].click();

@@ -7,16 +7,16 @@ import {
 
 const AUTH_RETURN_KEY = 'wirdlink.auth.return';
 
-export function rememberAuthReturn(path: '/' | '/creer/apercu' | '/preferences'): void {
+export function rememberAuthReturn(path: '/' | '/creer/contenu' | '/preferences'): void {
   sessionStorage.setItem(AUTH_RETURN_KEY, path);
 }
 
 export function takeAuthReturn(draftReady: boolean): string {
   const stored = sessionStorage.getItem(AUTH_RETURN_KEY);
   sessionStorage.removeItem(AUTH_RETURN_KEY);
-  if (stored === '/preferences') return draftReady ? '/creer/apercu' : '/preferences';
-  if (stored === '/' || (stored === '/creer/apercu' && draftReady)) return stored;
-  return draftReady ? '/creer/apercu' : '/';
+  if (stored === '/preferences') return draftReady ? '/creer/contenu' : '/preferences';
+  if (stored === '/' || (stored === '/creer/contenu' && draftReady)) return stored;
+  return draftReady ? '/creer/contenu' : '/';
 }
 
 export function normalizePhone(value: string): string | null {

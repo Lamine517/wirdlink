@@ -70,7 +70,7 @@ export class AdminSectionPage {
     try {
       this.overview.set(await this.api.overview());
     } catch {
-      this.error.set('Impossible de charger ces informations. Réessayez.');
+      this.error.set('Cette page ne s’affiche pas. Vérifiez Internet et réessayez.');
     } finally {
       this.loading.set(false);
     }

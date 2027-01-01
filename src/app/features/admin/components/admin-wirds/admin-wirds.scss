@@ -23,7 +23,7 @@ label.admin-wirds__search {
 
 .admin-wirds__filters {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
   gap: var(--space-4);
   margin-bottom: var(--space-16);
 }
@@ -89,6 +89,38 @@ label.admin-wirds__search {
 
   app-icon {
     color: var(--color-primary);
+  }
+}
+
+.wird-row__reports {
+  display: grid;
+  gap: var(--space-8);
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--color-bg-muted);
+  font-size: var(--font-size-small);
+
+  strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-feedback-error);
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-8);
+    margin: 0;
+    padding-inline-start: var(--space-20);
+  }
+
+  q {
+    display: block;
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .button {
+    justify-self: start;
   }
 }
 

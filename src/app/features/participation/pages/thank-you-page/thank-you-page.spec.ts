@@ -37,7 +37,7 @@ describe('Reading confirmation', () => {
 
   it('offers a recovery link when the wird cannot be found', async () => {
     const harness = await RouterTestingHarness.create('/merci/inconnu');
-    expect(harness.routeNativeElement!.textContent).toContain('Wird introuvable');
+    expect(harness.routeNativeElement!.textContent).toContain('Ce wird n’est pas là');
     expect(harness.routeNativeElement!.querySelector('a[href="/"]')).not.toBeNull();
   });
 });

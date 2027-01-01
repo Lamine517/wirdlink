@@ -1,0 +1,12 @@
+<section class="resume resume--daily" aria-labelledby="daily-title">
+  <div class="resume__text">
+    <h2 id="daily-title">{{ heading() | t }}</h2>
+    <p class="resume__title" dir="auto">{{ wird().title }}</p>
+    <p class="resume__usual">
+      {{ 'La dernière fois : {count} lectures' | t: { count: usual() } }}
+    </p>
+  </div>
+  <a class="button button--accent" [routerLink]="['/wird', wird().id]">
+    <app-icon name="hand" [size]="28" />{{ 'Je participe' | t }}
+  </a>
+</section>

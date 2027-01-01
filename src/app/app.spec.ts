@@ -23,15 +23,19 @@ describe('WirdLink navigation', () => {
       providers: [...appConfig.providers, { provide: FRONTEND_GATEWAY, useValue: gatewayStub() }],
     });
   });
-  afterEach(() => localStorage.removeItem('wirdlink.parts.v1'));
+  afterEach(() => {
+    localStorage.removeItem('wirdlink.parts.v1');
+    localStorage.removeItem('wirdlink.tasbih-options.v1');
+  });
 
-  it('offers the three main destinations', () => {
+  it('offers the four main destinations', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelectorAll('nav a').length).toBe(3);
+    expect(element.querySelectorAll('nav a').length).toBe(4);
     expect([...element.querySelectorAll('nav a')].map((link) => link.textContent?.trim())).toEqual([
       'Accueil',
+      'Tasbih',
       'Mes parts',
       'Créer',
     ]);
@@ -46,14 +50,40 @@ describe('WirdLink navigation', () => {
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await harness.fixture.whenStable();
     harness.detectChanges();
-    expect(harness.routeNativeElement!.textContent).toContain('10 lectures');
-    harness
-      .routeNativeElement!.querySelector<HTMLButtonElement>('article .part-row__finish')!
-      .click();
+    // One tap on « Je commence » leads straight to the counter.
+    expect(harness.routeNativeElement!.querySelector('.counter')?.textContent).toContain('sur 10');
+    // With one's own tasbih, WirdLink only asks for the end.
+    harness.routeNativeElement!.querySelector<HTMLButtonElement>('.tasbih__own')!.click();
+    harness.detectChanges();
+    harness.routeNativeElement!.querySelector<HTMLButtonElement>('.tasbih__finish')!.click();
     await harness.fixture.whenStable();
     harness.detectChanges();
     expect(harness.routeNativeElement!.textContent).toContain('Merci !');
     expect(harness.routeNativeElement!.textContent).toContain('390');
+  });
+
+  it('prepares a first quantity so that one tap is enough to begin', async () => {
+    const harness = await RouterTestingHarness.create('/wird/salat-nabi');
+    harness.detectChanges();
+    const root = harness.routeNativeElement!;
+    expect(root.querySelector<HTMLInputElement>('#quantity')!.value).toBe('50');
+    expect(
+      root.querySelector<HTMLButtonElement>('.participation-form__submit')!.disabled,
+    ).toBeFalse();
+  });
+
+  it('offers on the home page to carry on with the share being counted', async () => {
+    localStorage.setItem(
+      'wirdlink.parts.v1',
+      JSON.stringify({
+        parts: [{ id: 'p', wirdId: 'salat-fatihi', quantity: 12, name: '', finished: false }],
+        name: '',
+      }),
+    );
+    const harness = await RouterTestingHarness.create('/');
+    const resume = harness.routeNativeElement!.querySelector('app-resume-part')!;
+    expect(resume.textContent).toContain('Salatoul Fatihi');
+    expect(resume.querySelector('a')!.getAttribute('href')).toBe('/mes-parts/p/compteur');
   });
 
   it('lists open wirds without a completed section and handles unknown links', async () => {
@@ -61,7 +91,7 @@ describe('WirdLink navigation', () => {
     expect(harness.routeNativeElement!.querySelectorAll('app-wird-card').length).toBeGreaterThan(0);
     expect(harness.routeNativeElement!.querySelector('.finished')).toBeNull();
     await harness.navigateByUrl('/wird/inconnu');
-    expect(harness.routeNativeElement!.textContent).toContain('Wird introuvable');
+    expect(harness.routeNativeElement!.textContent).toContain('Ce wird n’est pas là');
   });
   it('lists the wirds I take part in before the others', async () => {
     localStorage.setItem(
@@ -164,7 +194,9 @@ describe('WirdLink navigation', () => {
       .routeNativeElement!.querySelector<HTMLButtonElement>('button[value="Chaque semaine"]')!
       .click();
     harness.detectChanges();
-    expect(harness.routeNativeElement!.querySelectorAll('article').length).toBe(0);
+    const weekly = harness.routeNativeElement!.querySelectorAll('article');
+    expect(weekly.length).toBe(1);
+    expect(weekly[0].textContent).toContain('Chaque vendredi');
     const clear = [
       ...harness.routeNativeElement!.querySelectorAll<HTMLButtonElement>('dialog button'),
     ].find((button) => button.textContent?.trim() === 'Tout effacer')!;
@@ -182,6 +214,7 @@ describe('WirdLink navigation', () => {
     fixture.detectChanges();
     for (const [route, link] of [
       ['/creer/contenu', '/creer'],
+      ['/tasbih', '/tasbih'],
       ['/mes-parts', '/mes-parts'],
       ['/wird/salat-nabi', '/'],
     ]) {

@@ -9,7 +9,7 @@ Voir `docs/ressources.md`. Ne pas choisir un backend ou une plateforme sur la se
 du fichier d'exemple archivé.
 
 Les arbitrages de `docs/decisions/0001-arbitrages-produit-figma.md` puis `docs/decisions/0002-pages-composants-typographie.md` priment pour les divergences connues ; les décisions 0002 puis 0003 révisent la typographie et les boutons.
-Navigation : Accueil / Mes parts / Créer ; libellés participant : Je participe / Je commence / J'ai fini.
+Navigation : Accueil / Tasbih / Mes parts / Créer ; libellés participant : Je participe / Je commence / J'ai fini.
 
 ## Frontend
 

@@ -1,6 +1,7 @@
 <div class="filter-bar">
   <p class="filter-bar__count" aria-live="polite">
-    {{ resultCount() }} {{ (resultCount() > 1 ? ('wirds en cours' | t) : ('wird en cours' | t)) | t }}
+    {{ resultCount() }}
+    {{ (resultCount() > 1 ? ('wirds en cours' | t) : ('wird en cours' | t)) | t }}
   </p>
   <button
     class="button button--outline button--compact"
@@ -50,12 +51,11 @@
         }
       </div>
     </fieldset>
-    <p class="text-secondary"></p>
     <button class="button button--primary" (click)="filterSheet.close()">
-      {{ 'Voir les wirds' | t }} ({{ resultCount() }})
+      <app-icon name="check" [size]="22" />{{ 'Voir les wirds' | t }} ({{ resultCount() }})
     </button>
     <button class="button button--outline" (click)="clearFilters()">
-      {{ 'Tout effacer' | t }}
+      <app-icon name="close" [size]="22" />{{ 'Tout effacer' | t }}
     </button>
   </div>
 </app-bottom-sheet>

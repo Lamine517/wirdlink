@@ -5,7 +5,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { WirdStore } from '../../../../core/wird-store';
 import { NetworkStatus } from '../../../../core/services/network-status';
-import { TasbihStore, HapticPreferences } from '../../data-access/tasbih-store';
+import { TasbihStore } from '../../data-access/tasbih-store';
+import { ROUND, TasbihOptions } from '../../data-access/tasbih-options';
+import { GoalSound } from '../../data-access/goal-sound';
+import { keepScreenAwake } from '../../data-access/screen-wake';
+import { TasbihCounter } from '../../components/tasbih-counter/tasbih-counter';
+import { TasbihOptionsPanel } from '../../components/tasbih-options/tasbih-options-panel';
 import { HapticFeedback } from '../../data-access/haptic-feedback';
 import { WirdAccess } from '../../../access/data-access/wird-access';
 import { BackButton } from '../../../../shared/components/back-button/back-button';
@@ -13,21 +18,18 @@ import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-s
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
 import { Icon } from '../../../../shared/components/icon/icon';
 
-/** Beads in one turn of a classic prayer string. */
-const ROUND = 33;
-
-/** Places beads clockwise from the bottom marker bead, in a 200×200 box. */
-function beadPositions(size: number): { x: number; y: number }[] {
-  const step = (2 * Math.PI) / (size + 1);
-  return Array.from({ length: size }, (_, index) => {
-    const angle = Math.PI / 2 + (index + 1) * step;
-    return { x: 100 + 86 * Math.cos(angle), y: 100 + 86 * Math.sin(angle) };
-  });
-}
-
 @Component({
   selector: 'app-tasbih-page',
-  imports: [Translate, DecimalPipe, BackButton, BottomSheet, EmptyState, Icon],
+  imports: [
+    DecimalPipe,
+    Translate,
+    BackButton,
+    BottomSheet,
+    EmptyState,
+    Icon,
+    TasbihCounter,
+    TasbihOptionsPanel,
+  ],
   templateUrl: './tasbih-page.html',
   styleUrl: './tasbih-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,7 +43,9 @@ export class TasbihPage {
     initialValue: this.route.snapshot.paramMap,
   });
   protected readonly counter = inject(TasbihStore);
-  protected readonly vibration = inject(HapticFeedback);
+  protected readonly options = inject(TasbihOptions);
+  private readonly vibration = inject(HapticFeedback);
+  private readonly sound = inject(GoalSound);
   protected readonly network = inject(NetworkStatus);
   protected readonly part = computed(() =>
     this.store.parts().find((part) => part.id === this.params().get('id')),
@@ -55,30 +59,24 @@ export class TasbihPage {
   protected readonly reached = computed(() =>
     Boolean(this.part() && this.count() >= this.part()!.quantity),
   );
-  protected readonly roundSize = computed(() => Math.min(ROUND, this.part()?.quantity ?? ROUND));
-  protected readonly beads = computed(() => beadPositions(this.roundSize()));
-  protected readonly lit = computed(() => {
-    const count = this.count();
-    if (count === 0) return 0;
-    return this.reached() ? this.roundSize() : ((count - 1) % this.roundSize()) + 1;
-  });
-  protected readonly round = computed(() =>
-    Math.max(1, Math.ceil(this.count() / this.roundSize())),
-  );
-  protected readonly rounds = computed(() =>
-    Math.ceil((this.part()?.quantity ?? 0) / this.roundSize()),
-  );
+  protected readonly round = computed(() => Math.max(1, Math.ceil(this.count() / ROUND)));
+  protected readonly rounds = computed(() => Math.ceil((this.part()?.quantity ?? 0) / ROUND));
   protected readonly confirmReset = signal(false);
   protected readonly finishing = signal(false);
   protected readonly error = signal('');
+
+  constructor() {
+    keepScreenAwake(() => !this.options.own());
+  }
 
   protected increment(): void {
     const part = this.part();
     if (!part || !this.wird() || this.finishing()) return;
     if (!this.counter.increment(part.id)) return;
-    if (this.counter.count(part.id) === part.quantity && this.counter.haptics().atGoal) {
-      this.vibration.goal();
-    } else if (this.counter.haptics().onTap) this.vibration.tap();
+    const atGoal = this.counter.count(part.id) === part.quantity;
+    if (atGoal) this.sound.play();
+    if (atGoal && this.counter.haptics().atGoal) this.vibration.goal();
+    else if (this.counter.haptics().onTap) this.vibration.tap();
   }
 
   protected undo(): void {
@@ -94,20 +92,13 @@ export class TasbihPage {
     sheet.close();
   }
 
-  protected preventRepeat(event: KeyboardEvent): void {
-    if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();
-  }
-
-  protected changeVibration(key: keyof HapticPreferences, event: Event): void {
-    if (event.target instanceof HTMLInputElement)
-      this.counter.setHapticPreference(key, event.target.checked);
-  }
-
   protected async finish(): Promise<void> {
     const part = this.part();
-    if (!part || !this.wird() || part.finished || !this.reached() || this.finishing()) return;
+    // Either the count is complete, or the person read without the counter.
+    const ready = this.reached() || this.options.own();
+    if (!part || !this.wird() || part.finished || !ready || this.finishing()) return;
     if (!this.network.online() || !navigator.onLine) {
-      this.error.set('Reconnectez-vous pour confirmer votre lecture terminée.');
+      this.error.set('Il faut Internet pour dire que vous avez fini.');
       return;
     }
     this.finishing.set(true);
@@ -118,7 +109,7 @@ export class TasbihPage {
       }
     } catch {
       this.finishing.set(false);
-      this.error.set('La confirmation a échoué. Votre compteur est conservé. Réessayez.');
+      this.error.set('Ce n’est pas encore enregistré. Votre compteur est gardé. Réessayez.');
       return;
     }
     this.counter.forget(part.id);

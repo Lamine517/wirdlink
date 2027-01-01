@@ -69,7 +69,8 @@ export class SharePage {
           )
             this.restoredReceipt.set(receipt);
         } catch {
-          if (active) this.error.set('Le partage n’a pas pu être chargé. Réessayez.');
+          if (active)
+            this.error.set('Cette page ne s’affiche pas. Vérifiez Internet et réessayez.');
         } finally {
           if (active) this.loading.set(false);
         }
@@ -84,7 +85,7 @@ export class SharePage {
       await navigator.clipboard.writeText(code);
       this.copyMessage.set('Code copié.');
     } catch {
-      this.copyMessage.set('Copie indisponible. Recopiez les 4 chiffres affichés.');
+      this.copyMessage.set('Le code n’est pas copié. Écrivez les 4 chiffres vous-même.');
     }
   }
 

@@ -11,7 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 const HISTORY_DEPTH = '__wirdlinkDepth';
 function tabGroup(url: string): string | null {
-  if (url === '/' || url === '/mes-parts' || url === '/creer') return 'main';
+  if (['/', '/tasbih', '/mes-parts', '/creer'].includes(url)) return 'main';
   const wird = url.match(/^\/wird\/([^/]+)(?:\/participants)?$/);
   return wird ? `wird:${wird[1]}` : null;
 }

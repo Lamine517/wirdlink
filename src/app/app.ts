@@ -1,3 +1,4 @@
+import { ScrollHeader } from './core/scroll-header';
 import { AppUpdateNotice } from './shared/components/app-update-notice/app-update-notice';
 import { CycleReminder } from './shared/components/cycle-reminder/cycle-reminder';
 import { I18nService } from './core/services/i18n';
@@ -23,12 +24,14 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { AppConfig } from './core/config/app-config';
 import { WirdStore } from './core/wird-store';
 import { RouterLink, RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-root',
   imports: [
+    ScrollHeader,
     AppUpdateNotice,
     CycleReminder,
     Translate,
@@ -43,6 +46,7 @@ import { RouterLink, RouterOutlet } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
+  protected readonly year = new Date().getFullYear();
   protected readonly i18n = inject(I18nService);
   protected readonly homeEntered = signal(false);
   protected readonly navigation = inject(NavigationHistory);
@@ -60,6 +64,7 @@ export class App {
   protected readonly section = computed(() => {
     const url = this.url();
     if (/^\/(creer|connexion)(?:\/|$)/.test(url) || url === '/partage') return 'create';
+    if (url.split(/[?#]/)[0] === '/tasbih') return 'tasbih';
     if (/^\/(mes-parts|merci)(?:\/|$)/.test(url)) return 'parts';
     return url === '/' || /^\/wird\//.test(url) ? 'home' : 'none';
   });
@@ -72,6 +77,7 @@ export class App {
   });
   protected readonly shareUrl = computed(() => window.location.origin + this.sharePath());
   protected readonly store = inject(WirdStore);
+  protected readonly config = inject(AppConfig);
   protected readonly network = inject(NetworkStatus);
   protected readonly installation = inject(DeviceInstall);
   protected readonly appearance = inject(Appearance);

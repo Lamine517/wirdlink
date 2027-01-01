@@ -53,7 +53,7 @@
 }
 .auth-methods {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
   margin: 0 0 var(--space-16);
 }
 .auth-form {

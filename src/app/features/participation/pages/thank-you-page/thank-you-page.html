@@ -15,7 +15,9 @@
     @if (store.completed(wird.id) >= wird.target) {
       <p class="thank-you__status">{{ 'Objectif atteint !' | t }}</p>
     } @else if (store.available(wird.id) > 0) {
-      <p class="thank-you__status">{{ '{count} lectures à prendre' | t: { count: store.available(wird.id) } }}</p>
+      <p class="thank-you__status">
+        {{ '{count} lectures à prendre' | t: { count: store.available(wird.id) } }}
+      </p>
     } @else {
       <p class="thank-you__status">{{ 'Toutes les parts sont prises.' | t }}</p>
     }
@@ -36,8 +38,10 @@
   </section>
 } @else {
   <app-empty-state
-    [title]="'Wird introuvable' | t"
-    [description]="'Ce wird n’est pas disponible sur cet appareil.' | t"
+    icon="assets/icons/phosphor/magnifying-glass.svg"
+    actionIcon="home"
+    [title]="'Ce wird n’est pas là' | t"
+    [description]="'Ce wird n’est pas sur ce téléphone.' | t"
     [actionLabel]="'Retour à l’accueil' | t"
     actionLink="/"
   />

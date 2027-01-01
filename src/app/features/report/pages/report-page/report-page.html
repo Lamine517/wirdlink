@@ -1,0 +1,67 @@
+@if (sent()) {
+  <h1 class="visually-hidden">{{ 'Signaler ce wird' | t }}</h1>
+  <div role="status">
+    <app-empty-state
+      icon="assets/icons/phosphor/check.svg"
+      actionIcon="home"
+      title="C’est envoyé, merci"
+      description="L’équipe WirdLink va regarder ce wird."
+      [actionLabel]="'Voir les autres wirds' | t"
+      actionLink="/"
+    />
+  </div>
+} @else {
+  <app-back-button [fallback]="'/wird/' + wirdId" />
+  <h1>{{ 'Signaler ce wird' | t }}</h1>
+  <p class="report__wird" dir="auto">{{ title }}</p>
+  <form class="report" [formGroup]="form" (ngSubmit)="send()">
+    <fieldset>
+      <legend>{{ 'Pourquoi ?' | t }}</legend>
+      <div class="surface-card report__reasons">
+        @for (item of reasons; track item.value) {
+          <label class="report__reason">
+            <input type="radio" formControlName="reason" [value]="item.value" />
+            <app-icon [name]="item.icon" [size]="24" />
+            <span>{{ item.label | t }}</span>
+          </label>
+        }
+      </div>
+    </fieldset>
+    <div>
+      <label for="report-message"
+        >{{ 'Ce que vous avez vu' | t }}
+        @if (!needsMessage()) {
+          <span class="field-optional">{{ 'si vous voulez' | t }}</span>
+        }
+      </label>
+      <textarea
+        id="report-message"
+        rows="3"
+        formControlName="message"
+        [attr.maxlength]="maximum"
+        [attr.aria-required]="needsMessage()"
+      ></textarea>
+    </div>
+    <p class="text-secondary report__private">
+      <app-icon name="lock" [size]="20" />{{
+        'La personne qui a créé ce wird ne saura pas que c’est vous.' | t
+      }}
+    </p>
+    @if (error()) {
+      <p class="feedback feedback--error" role="alert">{{ error() | t }}</p>
+    }
+    <div class="report__action" aria-live="polite">
+      <button
+        type="submit"
+        class="button button--primary"
+        [disabled]="!!guidance() || sending()"
+        [attr.aria-describedby]="guidance() ? 'report-guidance' : null"
+      >
+        <app-icon name="flag" [size]="22" />{{ (sending() ? 'Envoi…' : 'Envoyer') | t }}
+      </button>
+      @if (guidance()) {
+        <p id="report-guidance" class="text-secondary">{{ guidance() | t }}</p>
+      }
+    </div>
+  </form>
+}

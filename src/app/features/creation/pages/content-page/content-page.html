@@ -1,12 +1,11 @@
-<app-creation-steps [step]="1" backLink="/creer" />
+<a class="back-link" routerLink="/creer"><app-icon name="back" [size]="24" />{{ 'Retour' | t }}</a>
 <h1>{{ 'Mon wird' | t }}</h1>
 @if (store.warning()) {
   <p class="feedback" role="status">{{ store.warning() | t }}</p>
 }
-<form class="form-stack" [formGroup]="form" (ngSubmit)="continue()">
+<form class="form-stack" [formGroup]="form">
   <div class="field-group" #titleField>
-    <label for="draft-title">{{ 'Nom du wird' | t }}</label
-    ><input
+    <label for="draft-title">{{ 'Nom du wird' | t }}</label><input
       id="draft-title"
       role="combobox"
       aria-autocomplete="list"
@@ -48,9 +47,7 @@
             >
               <span>{{ item.title }}</span>
               @if (item.target) {
-                <span class="text-secondary"
-                  >{{ item.target | number }} {{ 'lectures' | t }}</span
-                >
+                <span class="text-secondary">{{ item.target | number }} {{ 'lectures' | t }}</span>
               }
             </button>
           </li>
@@ -64,8 +61,7 @@
     }
   </div>
   <div class="field-group">
-    <label for="draft-target">{{ 'Combien en tout ?' | t }}</label
-    ><input
+    <label for="draft-target">{{ 'Combien en tout ?' | t }}</label><input
       id="draft-target"
       [max]="targetMaximum"
       formControlName="target"
@@ -81,52 +77,188 @@
     <p id="target-hint" class="text-secondary">{{ 'lectures à partager' | t }}</p>
     @if (targetInvalid()) {
       <p id="target-error" class="field-error" role="alert">
-        {{ 'Choisissez un nombre entier entre 1 et 2 147 483 647.' | t }}
+        {{ 'Écrivez un nombre, 1 ou plus. Ce nombre est peut-être trop grand.' | t }}
       </p>
     }
   </div>
-  <app-draft-media
-    [image]="store.image()"
-    [audio]="store.audio()"
-    [error]="store.mediaError()"
-    (fileSelected)="selectMedia($event)"
-    (removeRequested)="store.removeMedia($event)"
-  />
-  <div class="field-group">
-    <label for="draft-description"
-      >{{ 'Description' | t }}<span class="field-optional">{{ 'facultatif' | t }}</span></label
-    ><textarea
-      id="draft-description"
-      formControlName="description"
-      rows="3"
-      maxlength="1000"
-      [placeholder]="'Ex. Un wird pour notre famille, à partager ce vendredi.' | t"
-    ></textarea>
-  </div>
-  <div class="field-group">
-    <label for="draft-instructions"
-      >{{ 'Consignes' | t }}<span class="field-optional">{{ 'facultatif' | t }}</span></label
+  <fieldset>
+    <legend>{{ 'Quand lire ce wird ?' | t }}</legend>
+    <div class="option-grid recurrence-options">
+      @for (recurrence of recurrences; track recurrence) {
+        <label class="option-choice"
+          ><input type="radio" formControlName="recurrence" [value]="recurrence" /><span
+            class="button button--outline"
+            >{{ recurrence | t }}</span
+          ></label
+        >
+      }
+    </div>
+    <p class="text-secondary">{{ rhythmHint() | t }}</p>
+    <app-draft-option class="dates" icon="calendar" [label]="'Dates' | t" [value]="datesValue()">
+      <div
+        class="dates__question dates__start"
+        role="group"
+        [attr.aria-label]="'On commence quand ?' | t"
+      >
+        <p>{{ 'On commence quand ?' | t }}</p>
+        <div class="option-grid">
+          <button
+            type="button"
+            class="button button--outline button--compact"
+            [class.button--selected]="!startsLater()"
+            [attr.aria-pressed]="!startsLater()"
+            (click)="chooseStart(false)"
+          >
+            {{ 'Aujourd’hui' | t }}
+          </button>
+          <button
+            type="button"
+            class="button button--outline button--compact"
+            [class.button--selected]="startsLater()"
+            [attr.aria-pressed]="startsLater()"
+            (click)="chooseStart(true)"
+          >
+            {{ 'Un autre jour' | t }}
+          </button>
+        </div>
+        @if (startsLater()) {
+          <input
+            id="draft-start"
+            type="date"
+            formControlName="startDate"
+            [attr.aria-label]="'Premier jour' | t"
+            [min]="today"
+            required
+          />
+        }
+      </div>
+      <div
+        class="dates__question dates__end"
+        role="group"
+        [attr.aria-label]="'On finit quand ?' | t"
+      >
+        <p>{{ 'On finit quand ?' | t }}</p>
+        <div class="option-grid">
+          <button
+            type="button"
+            class="button button--outline button--compact"
+            [class.button--selected]="!hasEnd()"
+            [attr.aria-pressed]="!hasEnd()"
+            (click)="chooseEnd(false)"
+          >
+            {{ 'Pas de fin' | t }}
+          </button>
+          <button
+            type="button"
+            class="button button--outline button--compact"
+            [class.button--selected]="hasEnd()"
+            [attr.aria-pressed]="hasEnd()"
+            (click)="chooseEnd(true)"
+          >
+            {{ 'Choisir un jour' | t }}
+          </button>
+        </div>
+        @if (hasEnd()) {
+          <input
+            id="draft-end"
+            type="date"
+            formControlName="endDate"
+            [attr.aria-label]="'Dernier jour' | t"
+            [min]="form.controls.startDate.value || today"
+          />
+        }
+      </div>
+    </app-draft-option>
+  </fieldset>
+  <section class="options" aria-labelledby="options-title">
+    <h2 id="options-title">{{ 'Ajouter si besoin' | t }}</h2>
+    @if (features().audio) {
+      <app-draft-option
+        icon="microphone"
+        [label]="'Ma voix' | t"
+        [value]="(store.audio() ? 'Voix ajoutée' : 'Dites ce qu’il faut lire') | t"
+      >
+        <app-draft-media
+          kind="audio"
+          [audio]="store.audio()"
+          [error]="lastMedia() === 'audio' ? store.mediaError() : ''"
+          (fileSelected)="selectMedia($event)"
+          (removeRequested)="store.removeMedia($event)"
+        />
+      </app-draft-option>
+    }
+    @if (features().photo) {
+      <app-draft-option
+        icon="image"
+        [label]="'Photo' | t"
+        [value]="(store.image() ? 'Photo ajoutée' : 'Montrez une image') | t"
+      >
+        <app-draft-media
+          kind="image"
+          [image]="store.image()"
+          [error]="lastMedia() === 'image' ? store.mediaError() : ''"
+          (fileSelected)="selectMedia($event)"
+          (removeRequested)="store.removeMedia($event)"
+        />
+      </app-draft-option>
+    }
+    <app-draft-option
+      icon="text"
+      [label]="'Texte' | t"
+      [value]="textValue() || ('Écrivez une explication' | t)"
     >
-    <textarea
-      id="draft-instructions"
-      formControlName="instructions"
-      rows="4"
-      maxlength="1000"
-      [placeholder]="
-        'Ex. Avant de commencer : Fatiha ×1, Salatoul Fatihi ×7, Astaghfiroullah ×100.' | t
-      "
-      aria-describedby="instructions-hint"
-    ></textarea>
-    <p id="instructions-hint" class="text-secondary">
-      {{ 'Les lectures d’ouverture sont distinctes de l’objectif à partager.' | t }}
-    </p>
-  </div>
-  <button type="submit" class="button button--primary" [disabled]="!canContinue()">
-    {{ 'Suivant' | t }}
-  </button>
+      <div class="field-group">
+        <label for="draft-description">{{ 'Explication' | t }}</label><textarea
+          id="draft-description"
+          formControlName="description"
+          rows="3"
+          maxlength="1000"
+          dir="auto"
+          [placeholder]="'Ex. Un wird pour notre famille, à partager ce vendredi.' | t"
+        ></textarea>
+      </div>
+      <div class="field-group">
+        <label for="draft-instructions">{{ 'À lire avant de commencer' | t }}</label>
+        <p id="instructions-hint" class="text-secondary">
+          {{ 'Ces lectures ne comptent pas dans le total.' | t }}
+        </p>
+        <textarea
+          id="draft-instructions"
+          formControlName="instructions"
+          rows="4"
+          maxlength="1000"
+          dir="auto"
+          [placeholder]="'Ex. Fatiha ×1, Salatoul Fatihi ×7, Astaghfiroullah ×100.' | t"
+          aria-describedby="instructions-hint"
+        ></textarea>
+      </div>
+    </app-draft-option>
+    <app-draft-option
+      [icon]="store.draft().visibility === 'public' ? 'users' : 'lock'"
+      [label]="'Qui peut voir ?' | t"
+      [value]="(store.draft().visibility === 'public' ? 'Tout le monde' : 'Avec un code') | t"
+    >
+      <div class="option-grid" role="group" [attr.aria-label]="'Qui peut voir ?' | t">
+        @for (option of visibilityOptions; track option.value) {
+          <label class="option-choice"
+            ><input type="radio" formControlName="visibility" [value]="option.value" /><span
+              class="button button--outline"
+              ><app-icon [name]="option.icon" [size]="20" />{{ option.title | t }}</span
+            ></label
+          >
+        }
+      </div>
+      @if (store.draft().visibility === 'private') {
+        <p class="text-secondary">
+          {{ 'Vous recevrez un code de 4 chiffres à donner aux personnes invitées.' | t }}
+        </p>
+      }
+    </app-draft-option>
+  </section>
+  <app-publish-draft [recording]="recording()" (startTodayRequested)="startToday()" />
   <p class="text-secondary">
     {{
-      'Le texte du brouillon est conservé ici. Photo et voix restent disponibles pendant cette session.'
+      'Votre texte est gardé sur ce téléphone. Si vous fermez WirdLink, il faudra remettre la photo et la voix.'
         | t
     }}
   </p>

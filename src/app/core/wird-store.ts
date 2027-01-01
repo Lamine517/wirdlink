@@ -103,7 +103,7 @@ export class WirdStore {
       this.savedName.set(value.name);
     } catch {
       this.storageWarning.set(
-        'La sauvegarde locale est indisponible ou illisible. Vos nouvelles parts restent dans cette session.',
+        'Ce téléphone n’a pas gardé vos anciennes parts. Ne fermez pas cette page.',
       );
     }
   }
@@ -201,7 +201,7 @@ export class WirdStore {
         );
       } catch {
         if (generation === this.generation)
-          this.error.set('Impossible de charger les wirds. Réessayez.');
+          this.error.set('Les wirds ne s’affichent pas. Vérifiez Internet et réessayez.');
       } finally {
         if (generation === this.generation) {
           this.loading.set(false);
@@ -352,9 +352,7 @@ export class WirdStore {
         JSON.stringify({ parts: this.parts(), name: this.savedName() }),
       );
     } catch {
-      this.storageWarning.set(
-        'Votre téléphone ne permet pas la sauvegarde. Gardez cette page ouverte pour retrouver vos parts.',
-      );
+      this.storageWarning.set('Ce téléphone ne garde pas vos parts. Ne fermez pas cette page.');
     }
   }
 

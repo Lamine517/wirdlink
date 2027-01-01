@@ -2,7 +2,16 @@ import { Injectable, inject, signal } from '@angular/core';
 import { I18nService } from './i18n';
 import { dakarToday } from '../wird-cycle';
 
+const OFF_KEY = 'wirdlink.reminder.off';
 const NOTIFIED_KEY = 'wirdlink.reminder.notified';
+
+function readEnabled(): boolean {
+  try {
+    return localStorage.getItem(OFF_KEY) === null;
+  } catch {
+    return true;
+  }
+}
 
 @Injectable({ providedIn: 'root' })
 export class CycleReminders {
@@ -11,6 +20,19 @@ export class CycleReminders {
     typeof Notification === 'undefined' ? 'unsupported' : Notification.permission,
   );
   readonly permission = this.permissionState.asReadonly();
+  private readonly enabledState = signal(readEnabled());
+  /** The browser permission cannot be withdrawn from here: this choice silences WirdLink. */
+  readonly enabled = this.enabledState.asReadonly();
+
+  setEnabled(enabled: boolean): void {
+    this.enabledState.set(enabled);
+    try {
+      if (enabled) localStorage.removeItem(OFF_KEY);
+      else localStorage.setItem(OFF_KEY, '1');
+    } catch {
+      /* The choice still applies until the app is closed. */
+    }
+  }
 
   async enable(): Promise<void> {
     if (typeof Notification === 'undefined') {
@@ -21,7 +43,7 @@ export class CycleReminders {
   }
 
   notify(titles: readonly string[]): void {
-    if (this.permissionState() !== 'granted' || titles.length === 0) return;
+    if (!this.enabledState() || this.permissionState() !== 'granted' || titles.length === 0) return;
     const today = dakarToday();
     try {
       if (localStorage.getItem(NOTIFIED_KEY) === today) return;

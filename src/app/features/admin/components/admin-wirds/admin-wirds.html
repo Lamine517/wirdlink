@@ -11,18 +11,27 @@
   <button
     type="button"
     class="button button--outline button--compact"
-    [class.button--selected]="!onlyHidden()"
-    [attr.aria-pressed]="!onlyHidden()"
-    (click)="onlyHidden.set(false)"
+    [class.button--selected]="filter() === 'all'"
+    [attr.aria-pressed]="filter() === 'all'"
+    (click)="filter.set('all')"
   >
     Tous ({{ wirds().length }})
   </button>
   <button
     type="button"
     class="button button--outline button--compact"
-    [class.button--selected]="onlyHidden()"
-    [attr.aria-pressed]="onlyHidden()"
-    (click)="onlyHidden.set(true)"
+    [class.button--selected]="filter() === 'reported'"
+    [attr.aria-pressed]="filter() === 'reported'"
+    (click)="filter.set('reported')"
+  >
+    Signalés ({{ reportedCount() }})
+  </button>
+  <button
+    type="button"
+    class="button button--outline button--compact"
+    [class.button--selected]="filter() === 'hidden'"
+    [attr.aria-pressed]="filter() === 'hidden'"
+    (click)="filter.set('hidden')"
   >
     Masqués ({{ hiddenCount() }})
   </button>
@@ -83,6 +92,34 @@
             wird.reason ? ' · ' + wird.reason : ''
           }}</span
         >
+      }
+      @if (wird.reportCount > 0) {
+        <div class="wird-row__reports">
+          <strong
+            ><app-icon name="flag" [size]="18" />{{ wird.reportCount }} signalement{{
+              wird.reportCount > 1 ? 's' : ''
+            }}</strong
+          >
+          <ul>
+            @for (report of wird.reports; track $index) {
+              <li>
+                {{ reasonLabel(report.reason) }} · {{ date(report.createdAt) }}
+                @if (report.message) {
+                  <q dir="auto">{{ report.message }}</q>
+                }
+              </li>
+            }
+          </ul>
+          <button
+            type="button"
+            class="button button--outline button--compact"
+            [attr.aria-label]="'C’est réglé pour ' + label(wird)"
+            [disabled]="busy()"
+            (click)="closeReports(wird)"
+          >
+            <app-icon name="check" [size]="20" />C’est réglé
+          </button>
+        </div>
       }
     </li>
   } @empty {

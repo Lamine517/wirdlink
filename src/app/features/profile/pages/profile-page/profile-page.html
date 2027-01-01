@@ -69,17 +69,24 @@
       (click)="deleteSheet.open()"
       [disabled]="busy() || deleting() || !network.online()"
     >
-      {{ 'Supprimer mon compte' | t }}
+      <app-icon name="trash" [size]="20" />{{ 'Supprimer mon compte' | t }}
     </button>
   </div>
 } @else if (!auth.restoring() && !message()) {
-  <p>{{ 'Connectez-vous au moment de publier pour retrouver votre profil.' | t }}</p>
+  <app-empty-state
+    icon="assets/icons/phosphor/users-three.svg"
+    actionIcon="signIn"
+    [title]="'Pas encore de profil' | t"
+    [description]="'Le profil sert à publier vos wirds. Pour participer, pas besoin de compte.' | t"
+    [actionLabel]="'Se connecter' | t"
+    actionLink="/connexion"
+  />
 }
 <app-bottom-sheet #deleteSheet panelId="delete-account" [title]="'Supprimer votre compte ?' | t">
   <div class="profile-actions">
     <p>
       {{
-        'Votre compte, vos wirds et toutes leurs participations seront supprimés définitivement. Vos parts dans d’autres wirds et votre brouillon sur cet appareil seront aussi supprimés.'
+        'Votre compte, vos wirds et vos parts seront effacés, avec les parts des autres dans vos wirds. On ne pourra pas les retrouver.'
           | t
       }}
     </p>
@@ -119,7 +126,7 @@
       [disabled]="busy()"
       (click)="signOutConfirmed(signOutSheet)"
     >
-      {{ 'Se déconnecter' | t }}
+      <app-icon name="signOut" [size]="22" />{{ 'Se déconnecter' | t }}
     </button>
   </div>
 </app-bottom-sheet>

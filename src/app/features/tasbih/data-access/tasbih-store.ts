@@ -69,9 +69,7 @@ export class TasbihStore {
       this.counts.set(restored);
       this.preferences.set(preferences);
     } catch {
-      this.warning.set(
-        'Le compteur enregistré n’a pas pu être restauré. Votre part reste réservée.',
-      );
+      this.warning.set('Le compteur est revenu à zéro. Votre part est toujours à vous.');
     }
   }
 
@@ -125,9 +123,7 @@ export class TasbihStore {
         JSON.stringify({ version: 1, counts, haptics: this.haptics() }),
       );
     } catch {
-      this.warning.set(
-        'Sauvegarde indisponible. Gardez cette page ouverte pour conserver le compteur.',
-      );
+      this.warning.set('Ce téléphone ne garde pas votre compteur. Ne fermez pas cette page.');
     }
   }
 }

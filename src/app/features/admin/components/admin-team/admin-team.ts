@@ -38,7 +38,7 @@ export class AdminTeam {
     try {
       this.members.set(await this.api.team());
     } catch {
-      this.error.set('Impossible de charger l’équipe. Réessayez.');
+      this.error.set('L’équipe ne s’affiche pas. Vérifiez Internet et réessayez.');
     }
   }
 
@@ -57,7 +57,7 @@ export class AdminTeam {
       this.message.set('Personne ajoutée à l’équipe.');
       await this.load();
     } catch (error) {
-      this.fail(error, 'La personne n’a pas pu être ajoutée. Réessayez.');
+      this.fail(error, 'La personne n’est pas ajoutée. Réessayez.');
     } finally {
       this.busy.set(false);
     }
@@ -80,7 +80,7 @@ export class AdminTeam {
       await this.load();
     } catch (error) {
       sheet.close();
-      this.fail(error, 'La personne n’a pas pu être retirée. Réessayez.');
+      this.fail(error, 'La personne n’est pas retirée. Réessayez.');
     } finally {
       this.busy.set(false);
     }

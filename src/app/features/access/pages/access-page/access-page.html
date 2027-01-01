@@ -2,10 +2,10 @@
 <header class="access-header">
   <span class="access-header__icon"><app-icon name="lock" [size]="32" /></span>
   <h1>{{ 'Ce wird est privé' | t }}</h1>
-  <p>{{ 'Saisissez le code transmis par le responsable.' | t }}</p>
+  <p>{{ 'Écrivez le code reçu.' | t }}</p>
 </header>
 <form class="form-stack" (submit)="$event.preventDefault(); unlock()" [attr.aria-busy]="busy()">
-  <label for="access-code">{{ 'Code d’accès à 4 chiffres' | t }}</label>
+  <label for="access-code">{{ 'Code à 4 chiffres' | t }}</label>
   <input
     id="access-code"
     class="access-code"
@@ -16,21 +16,20 @@
     placeholder="0000"
     [formControl]="code"
     [attr.aria-invalid]="code.touched && code.invalid"
-    aria-describedby="access-hint"
+    [attr.aria-describedby]="code.touched && code.invalid ? 'access-hint' : null"
   />
-  <p id="access-hint" class="text-secondary">
-    {{
-      (code.touched && code.invalid
-        ? 'Saisissez les 4 chiffres du code d’accès.'
-        : 'Ce code est différent du code de connexion à 6 chiffres.') | t
-    }}
-  </p>
+  @if (code.touched && code.invalid) {
+    <p id="access-hint" class="field-error">{{ 'Écrivez les 4 chiffres du code.' | t }}</p>
+  }
   <button
     class="button button--primary"
     type="submit"
     [disabled]="busy() || code.invalid || cooldown() > 0 || !network.online()"
   >
-    <app-icon [name]="cooldown() > 0 ? 'clock' : 'lock'" [size]="22" />{{ (cooldown() > 0 ? 'Réessayer dans {seconds} s' : 'Ouvrir le wird') | t: { seconds: cooldown() } }}
+    <app-icon [name]="cooldown() > 0 ? 'clock' : 'lock'" [size]="22" />{{
+      (cooldown() > 0 ? 'Réessayer dans {seconds} s' : 'Ouvrir le wird')
+        | t: { seconds: cooldown() }
+    }}
   </button>
 </form>
 <app-request-state

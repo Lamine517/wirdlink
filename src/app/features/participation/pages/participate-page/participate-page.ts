@@ -9,7 +9,7 @@ import { EmptyState } from '../../../../shared/components/empty-state/empty-stat
 import { WirdTabs } from '../../components/wird-tabs/wird-tabs';
 import { NetworkStatus } from '../../../../core/services/network-status';
 import { WirdAccess } from '../../../access/data-access/wird-access';
-import { CircularProgress } from '../../../../shared/components/circular-progress/circular-progress';
+import { ProgressBar } from '../../../../shared/components/progress-bar/progress-bar';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -25,10 +25,13 @@ import {
 } from '../../../../core/services/frontend-gateway';
 import { DecimalPipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { WirdStore } from '../../../../core/wird-store';
+import { Part, WirdStore } from '../../../../core/wird-store';
 import { QuantityPicker } from '../../components/quantity-picker/quantity-picker';
+import { AppConfig } from '../../../../core/config/app-config';
+import { suggestQuantities } from '../../components/quantity-picker/quantity-suggestions';
+import { usualQuantity } from '../../../wirds/data-access/daily-wird';
 import { Icon } from '../../../../shared/components/icon/icon';
 
 @Component({
@@ -40,9 +43,10 @@ import { Icon } from '../../../../shared/components/icon/icon';
     BackButton,
     WirdHeader,
     ReactiveFormsModule,
+    RouterLink,
     DecimalPipe,
     QuantityPicker,
-    CircularProgress,
+    ProgressBar,
     WirdTabs,
     EmptyState,
     Icon,
@@ -52,6 +56,7 @@ import { Icon } from '../../../../shared/components/icon/icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ParticipatePage {
+  private readonly config = inject(AppConfig);
   private readonly draft = inject(CreationDraftStore);
   private readonly deleteSheet = viewChild.required<BottomSheet>('deleteSheet');
   private readonly replaceDraftSheet = viewChild.required<BottomSheet>('replaceDraftSheet');
@@ -94,9 +99,7 @@ export class ParticipatePage {
       endDate: '',
       visibility: wird.visibility,
     });
-    this.draft.warning.set(
-      'Le wird a été copié dans votre brouillon. Ajoutez à nouveau les photos et les fichiers audio si besoin.',
-    );
+    this.draft.warning.set('Le wird est copié. Remettez la photo et la voix si besoin.');
     void this.router.navigate(['/creer/contenu']);
   }
   protected async deleteWird(): Promise<void> {
@@ -109,7 +112,7 @@ export class ParticipatePage {
       this.deleteSheet().close();
       await this.router.navigate(['/']);
     } catch {
-      this.message.set('Le wird n’a pas pu être supprimé. Réessayez.');
+      this.message.set('Le wird n’est pas supprimé. Vérifiez Internet et réessayez.');
     } finally {
       this.deleting.set(false);
     }
@@ -163,13 +166,25 @@ export class ParticipatePage {
   });
   protected readonly guidance = computed(() => {
     const wird = this.selected();
-    if (!this.network.online()) return 'Reconnectez-vous pour commencer une part.';
+    if (!this.network.online()) return 'Il faut Internet pour commencer une part.';
     if (!wird || this.store.available(wird.id) === 0)
       return 'Toutes les parts sont prises pour le moment.';
-    return 'Choisissez une quantité disponible pour activer « Je commence ».';
+    return 'Choisissez un nombre pour commencer.';
   });
 
   constructor() {
+    // The usual quantity, or a small one the first time, is ready: one tap is enough to begin.
+    effect(() => {
+      const wird = this.selected();
+      const available = wird ? this.store.available(wird.id) : 0;
+      if (!wird || available < 1 || this.quantity.value !== null || this.quantity.dirty) return;
+      const usual = usualQuantity(wird.id, this.store.parts());
+      this.quantity.setValue(
+        usual !== null && usual <= available
+          ? usual
+          : (suggestQuantities(wird.target, available)[0] ?? available),
+      );
+    });
     effect((onCleanup) => {
       const id = this.selected()?.id;
       this.author.set(null);
@@ -192,11 +207,11 @@ export class ParticipatePage {
     if (!wird || this.reserved()) return;
     this.message.set('');
     if (!this.network.online() || !navigator.onLine) {
-      this.message.set('Reconnectez-vous pour commencer une nouvelle part.');
+      this.message.set('Il faut Internet pour commencer une nouvelle part.');
       return;
     }
     if (!this.canReserve()) {
-      this.message.set(`Choisissez un nombre entier entre 1 et ${this.store.available(wird.id)}.`);
+      this.message.set(`Choisissez un nombre entre 1 et ${this.store.available(wird.id)}.`);
       return;
     }
     this.reserved.set(true);
@@ -206,25 +221,24 @@ export class ParticipatePage {
       this.requestValue = value;
       this.requestId = crypto.randomUUID();
     }
+    let part: Part | null | undefined;
     try {
-      const part = await this.store.reservePart(
-        wird.id,
-        this.quantity.value ?? 0,
-        name,
-        this.requestId,
-      );
+      part = await this.store.reservePart(wird.id, this.quantity.value ?? 0, name, this.requestId);
       if (!part) throw new Error('Invalid quantity');
     } catch (error) {
       this.reserved.set(false);
       this.message.set(
         error instanceof GuestAccessError
-          ? 'La participation sans compte n’est pas disponible pour le moment. Réessayez plus tard.'
-          : 'La part n’a pas pu être réservée. Vérifiez votre connexion et réessayez.',
+          ? 'On ne peut pas participer pour le moment. Réessayez plus tard.'
+          : 'La part n’est pas prise. Vérifiez Internet et réessayez.',
       );
       return;
     }
-    void this.router.navigate(['/mes-parts']).catch(() => {
-      this.message.set('Votre part est réservée. Retrouvez-la dans Mes parts.');
+    const next = this.config.features().tasbih
+      ? ['/mes-parts', part.id, 'compteur']
+      : ['/mes-parts'];
+    void this.router.navigate(next).catch(() => {
+      this.message.set('La part est à vous. Elle est dans Mes parts.');
     });
   }
 }

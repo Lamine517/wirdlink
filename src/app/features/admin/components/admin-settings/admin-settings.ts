@@ -71,7 +71,7 @@ export class AdminSettings {
       this.fill(await this.passes.loadSettings(true));
       this.message.set('Réglages enregistrés.');
     } catch {
-      this.error.set('Les réglages n’ont pas pu être enregistrés. Réessayez.');
+      this.error.set('Les réglages ne sont pas enregistrés. Réessayez.');
     } finally {
       this.busy.set(false);
     }

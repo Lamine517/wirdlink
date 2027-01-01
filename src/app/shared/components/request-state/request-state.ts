@@ -1,21 +1,33 @@
 import { Translate } from '../../pipes/translate';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { EmptyState } from '../empty-state/empty-state';
 import { Icon } from '../icon/icon';
 
 @Component({
   selector: 'app-request-state',
-  imports: [Translate, Icon],
+  imports: [Translate, EmptyState, Icon],
   template: `@if (loading() && skeleton()) {
       <div class="skeleton" role="status" [attr.aria-label]="loadingLabel() | t" aria-busy="true">
-        <span class="skeleton__line skeleton__line--short"></span>
-        <span class="skeleton__line"></span>
-        <span class="skeleton__block"></span>
+        <span class="skeleton__card"></span>
+        <span class="skeleton__card"></span>
+        <span class="skeleton__card"></span>
         <span class="visually-hidden">{{ loadingLabel() | t }}</span>
       </div>
     } @else if (loading()) {
       <p class="request-state" role="status">
         <span class="request-state__spinner" aria-hidden="true"></span>{{ loadingLabel() | t }}
       </p>
+    } @else if (error() && blank()) {
+      <div role="alert">
+        <app-empty-state
+          icon="assets/icons/phosphor/wifi-slash.svg"
+          actionIcon="undo"
+          title="Ça ne s’affiche pas"
+          [description]="error()"
+          [actionLabel]="retryLabel()"
+          (actionRequested)="retry.emit()"
+        />
+      </div>
     } @else if (error()) {
       <div class="request-state request-state--error" role="alert">
         <app-icon name="warning" [size]="24" />
@@ -26,7 +38,7 @@ import { Icon } from '../icon/icon';
             type="button"
             (click)="retry.emit()"
           >
-            {{ retryLabel() | t }}
+            <app-icon name="undo" [size]="20" />{{ retryLabel() | t }}
           </button>
         }
       </div>
@@ -40,20 +52,11 @@ import { Icon } from '../icon/icon';
       gap: 12px;
       padding-block: 16px;
     }
-    .skeleton__line,
-    .skeleton__block {
+    .skeleton__card {
       display: block;
-      border-radius: 12px;
+      height: 112px;
+      border-radius: var(--radius-large);
       background: var(--color-bg-muted);
-    }
-    .skeleton__line {
-      height: 16px;
-    }
-    .skeleton__line--short {
-      width: 55%;
-    }
-    .skeleton__block {
-      height: 120px;
     }
     @media (prefers-reduced-motion: no-preference) {
       .skeleton {
@@ -107,6 +110,8 @@ export class RequestState {
   readonly skeleton = input(false);
   readonly loadingLabel = input('Chargement…');
   readonly error = input('');
+  /** Nothing else is on the page: the error takes the whole place. */
+  readonly blank = input(false);
   readonly retryLabel = input('');
   readonly retry = output<void>();
 }

@@ -1,0 +1,65 @@
+@use '../../../../../styles/mixins';
+
+.wird-card {
+  position: relative;
+}
+
+// The name keeps the whole width; two lines are enough to recognise a wird.
+.wird-card__name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.wird-card__foot {
+  @include mixins.flex-row(var(--space-8) var(--space-12), space-between);
+  flex-wrap: wrap;
+}
+
+.wird-card__facts {
+  flex: 1 1 8rem;
+  min-width: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+
+  p {
+    margin: 0;
+  }
+}
+
+.wird-card__title {
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+
+  // The whole card opens the wird.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-large);
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible::after {
+    outline: 3px solid var(--color-text-primary);
+    outline-offset: 3px;
+  }
+}
+
+.wird-card__facts .wird-card__reached {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+app-audio-player,
+.wird-card__action {
+  position: relative;
+  z-index: 1;
+}

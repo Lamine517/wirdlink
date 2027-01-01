@@ -75,7 +75,7 @@ describe('Personal counter for a reserved share', () => {
     expect(counter.increment('unknown')).toBeFalse();
     spyOn(localStorage, 'setItem').and.throwError('Blocked');
     expect(counter.increment(part.id)).toBeTrue();
-    expect(counter.warning()).toContain('Sauvegarde indisponible');
+    expect(counter.warning()).toContain('ne garde pas votre compteur');
     wirds.finish(part.id);
     expect(counter.increment(part.id)).toBeFalse();
   });

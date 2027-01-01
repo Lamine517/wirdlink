@@ -1,0 +1,84 @@
+@use '../../../../../styles/mixins';
+
+:host {
+  @include mixins.stack(16px);
+
+  p {
+    margin: 0;
+  }
+}
+
+.switches .switch-field {
+  min-height: 56px;
+
+  & + .switch-field {
+    border-top: 1px solid var(--color-bg-muted);
+  }
+
+  app-icon {
+    color: var(--color-primary);
+  }
+
+  span {
+    flex: 1;
+  }
+}
+
+.models {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+
+.model {
+  @include mixins.stack(var(--space-8));
+  align-items: center;
+  padding: var(--space-12) var(--space-4);
+  border: 3px solid var(--color-bg-muted);
+  border-radius: var(--radius-large);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-body);
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    border-color: var(--color-primary);
+    background: var(--color-bg-muted);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 96px;
+  }
+}
+
+.model__string,
+.model__done {
+  fill: none;
+  stroke: #b57d12;
+  stroke-width: 2;
+}
+
+.model__done {
+  stroke: #fbc55d;
+  stroke-width: 4;
+}
+
+.model__gold {
+  fill: #fbc55d;
+  stroke: #b57d12;
+}
+
+.model__pale {
+  fill: var(--color-bg-muted);
+  stroke: var(--color-progress-empty);
+  stroke-width: 2;
+}
+
+.model__body {
+  fill: #026780;
+}
+
+.model__glass {
+  fill: #d3dfda;
+}

@@ -1,44 +1,52 @@
-<article class="surface-card">
-  <h2>
-    <a class="wird-card__title" [routerLink]="['/wird', wird().id]">{{ wird().title }}</a>
+<article class="surface-card wird-card">
+  <h2 class="wird-card__name">
+    <a class="wird-card__title" dir="auto" [routerLink]="['/wird', wird().id]">{{
+      wird().title
+    }}</a>
   </h2>
-  <p class="text-secondary">{{ wird().recurrence | t }}</p>
   @if (wird().audioUrl; as source) {
     <app-audio-player [source]="source" [title]="wird().title" />
   }
-  <app-bead-progress [completed]="completed()" [target]="wird().target" />
-  @if (phase().kind !== 'closed' && phase().kind !== 'reached') {
-    <p class="text-strong">
-      {{ 'Il reste {available} sur {target}' | t: { available: available(), target: wird().target } }}
-    </p>
-  }
-  @if (reserved() > 0) {
-    <p class="text-secondary">{{ '{count} lectures en cours' | t: { count: reserved() } }}</p>
-  }
-  @switch (phase().kind) {
-    @case ('upcoming') {
-      <p>{{ 'Ce wird commence {day}.' | t: { day: phaseDay() } }}</p>
-    }
-    @case ('reached') {
-      <p class="wird-card__reached">
-        @if (isTomorrow()) {
-          {{ 'Objectif atteint. Il recommence demain.' | t }}
-        } @else {
-          {{ 'Objectif atteint. Il recommence {day}.' | t: { day: phaseDay() } }}
+  <app-progress-bar [completed]="completed()" [target]="wird().target" />
+  <div class="wird-card__foot">
+    <div class="wird-card__facts">
+      @switch (phase().kind) {
+        @case ('upcoming') {
+          <p>{{ 'Ce wird commence {day}.' | t: { day: phaseDay() } }}</p>
         }
-      </p>
-    }
-    @case ('closed') {
-      <p>{{ 'Ce wird est terminé. Merci !' | t }}</p>
-    }
-    @default {
-      @if (available() > 0) {
-        <a class="button button--accent" [routerLink]="['/wird', wird().id]"
-          ><app-icon name="hand" [size]="28" />{{ 'Je participe' | t }}</a
-        >
-      } @else {
-        <p>{{ 'Toutes les parts sont prises.' | t }}</p>
+        @case ('reached') {
+          <p class="wird-card__reached">
+            @if (isTomorrow()) {
+              {{ 'Objectif atteint. Il recommence demain.' | t }}
+            } @else {
+              {{ 'Objectif atteint. Il recommence {day}.' | t: { day: phaseDay() } }}
+            }
+          </p>
+        }
+        @case ('closed') {
+          <p>{{ 'Ce wird est terminé. Merci !' | t }}</p>
+        }
+        @default {
+          @if (available() > 0) {
+            <p>
+              {{
+                'Il reste {available} sur {target}'
+                  | t: { available: available(), target: wird().target }
+              }}
+            </p>
+          } @else {
+            <p>{{ 'Toutes les parts sont prises.' | t }}</p>
+          }
+        }
       }
+      <p class="wird-card__when">{{ wird().recurrence | t }}</p>
+    </div>
+    @if (phase().kind === 'open' && available() > 0) {
+      <a
+        class="button button--accent button--compact wird-card__action"
+        [routerLink]="['/wird', wird().id]"
+        ><app-icon name="hand" [size]="22" />{{ 'Je participe' | t }}</a
+      >
     }
-  }
+  </div>
 </article>

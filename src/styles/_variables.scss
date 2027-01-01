@@ -1,4 +1,4 @@
-$font-family-base: 'Nunito Sans', 'Trebuchet MS', sans-serif;
+$font-family-base: 'Nunito Sans', 'Noto Naskh Arabic', 'Trebuchet MS', sans-serif;
 $font-weight-semibold: 600;
 $font-weight-extrabold: 800;
 $font-size-base: 1rem;
@@ -20,7 +20,7 @@ $breakpoint-desktop: 700px;
   --color-text-primary: #1f2a30;
   --color-text-secondary: #3c4a52;
   --color-text-inverse: #fff;
-  --color-bg-app: #f4f8f9;
+  --color-bg-app: #fff;
   --color-bg-page: #e9f0f2;
   --color-bg-surface: #fff;
   --color-bg-muted: #dce8eb;
@@ -41,7 +41,7 @@ $breakpoint-desktop: 700px;
   --radius-small: 12px;
   --radius-medium: 16px;
   --radius-large: 20px;
-  --shadow-card: 0 4px 16px #0a29331a;
+  --shadow-card: 0 0 0 1px #dce8eb, 0 4px 16px #0a293312;
 }
 
 @mixin dark-theme-properties {

@@ -51,7 +51,7 @@ export class ShareActions {
       await navigator.share({ title: this.title(), url: this.url() });
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError'))
-        this.message.set('Partage indisponible. Vous pouvez copier le lien.');
+        this.message.set('Ça n’a pas marché. Copiez le lien et envoyez-le.');
     } finally {
       this.sharing.set(false);
     }
@@ -63,7 +63,7 @@ export class ShareActions {
       await navigator.clipboard.writeText(this.url());
       this.message.set('Lien copié.');
     } catch {
-      this.message.set('Copie indisponible. Sélectionnez le lien ci-dessous.');
+      this.message.set('Le lien n’est pas copié. Appuyez longtemps sur le lien en dessous.');
     }
   }
 }

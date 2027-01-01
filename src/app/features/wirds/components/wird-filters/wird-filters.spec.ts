@@ -10,12 +10,12 @@ describe('Wird filters', () => {
     expect(element.querySelector('.filter-chips')).toBeNull();
     expect(element.querySelector('.filter-badge')).toBeNull();
 
-    fixture.componentInstance.recurrence.set('Chaque vendredi');
+    fixture.componentInstance.recurrence.set('Chaque semaine');
     fixture.componentInstance.visibility.set('private');
     fixture.detectChanges();
     const chips = [...element.querySelectorAll('.filter-chips__chip')];
     expect(chips.map((chip) => chip.textContent?.trim())).toEqual([
-      'Chaque vendredi',
+      'Chaque semaine',
       'Avec un code',
     ]);
     expect(element.querySelector('.filter-badge')?.textContent).toBe('2');

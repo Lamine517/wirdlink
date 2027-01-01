@@ -12,7 +12,7 @@ import { NavigationHistory } from '../../../core/services/navigation-history';
     [disabled]="navigation.goingBack()"
     (click)="navigation.back(fallback())"
   >
-    <app-icon name="back" [size]="24" />{{ 'Retour' | t }}
+    <app-icon name="back" [size]="24" /><span class="back-link__label">{{ 'Retour' | t }}</span>
   </button>`,
   styles: ':host { display:block; }',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import { I18nService } from '../../../../core/services/i18n';
 import { inject } from '@angular/core';
 import { Translate } from '../../../../shared/pipes/translate';
@@ -8,7 +9,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-quantity-picker',
-  imports: [Translate, Icon, ReactiveFormsModule],
+  imports: [DecimalPipe, Translate, Icon, ReactiveFormsModule],
   templateUrl: './quantity-picker.html',
   styleUrl: './quantity-picker.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,7 +27,7 @@ export class QuantityPicker {
     if (!this.hasInteracted()) return '';
     const value = this.currentValue();
     if (value === null || !Number.isSafeInteger(value) || value < 1) {
-      return 'Écrivez un nombre entier supérieur ou égal à 1.';
+      return 'Écrivez un nombre, 1 ou plus.';
     }
     if (value > this.maximum()) {
       return this.i18n.translate('Il ne reste que {count}. Écrivez un nombre plus petit.', {

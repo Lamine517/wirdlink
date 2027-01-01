@@ -34,10 +34,7 @@ import { NetworkStatus } from '../../../../core/services/network-status';
 import { Router } from '@angular/router';
 import { Part, WirdStore } from '../../../../core/wird-store';
 import { PartCard } from '../../components/part-card/part-card';
-import {
-  FilterChip,
-  FilterChips,
-} from '../../../../shared/components/filter-chips/filter-chips';
+import { FilterChip, FilterChips } from '../../../../shared/components/filter-chips/filter-chips';
 
 @Component({
   selector: 'app-my-parts-page',
@@ -66,9 +63,9 @@ export class MyPartsPage {
   protected readonly state = signal<PartStateFilter>('all');
   protected readonly stateOptions: { value: PartStateFilter; label: string }[] = [
     { value: 'all', label: 'Toutes' },
-    { value: 'taken', label: 'Pris' },
+    { value: 'taken', label: 'À lire' },
     { value: 'progress', label: 'En cours' },
-    { value: 'done', label: 'Terminé' },
+    { value: 'done', label: 'Fini' },
   ];
   protected readonly period = signal<PartPeriodFilter>('all');
   protected readonly periodOptions: { value: PartPeriodFilter; label: string }[] = [
@@ -135,7 +132,7 @@ export class MyPartsPage {
   protected async finish(part: Part): Promise<void> {
     if (this.finishing()) return;
     if (!navigator.onLine) {
-      this.message.set('Reconnectez-vous pour confirmer votre lecture terminée.');
+      this.message.set('Il faut Internet pour dire que vous avez fini.');
       return;
     }
     this.finishing.set(true);
@@ -145,7 +142,7 @@ export class MyPartsPage {
         await this.router.navigate(['/merci', part.wirdId]);
       }
     } catch {
-      this.message.set('La confirmation a échoué. Réessayez.');
+      this.message.set('Ce n’est pas encore enregistré. Réessayez.');
     } finally {
       this.finishing.set(false);
     }

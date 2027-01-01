@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Translate } from '../../../../shared/pipes/translate';
@@ -62,7 +69,7 @@ export class ProfileEditPage {
       this.loaded.set(true);
     } catch {
       if (version === this.loadVersion)
-        this.error.set('Impossible de charger votre profil. Réessayez.');
+        this.error.set('Vos informations ne s’affichent pas. Vérifiez Internet et réessayez.');
     } finally {
       if (version === this.loadVersion) this.loading.set(false);
     }
@@ -83,7 +90,7 @@ export class ProfileEditPage {
       this.form.markAsPristine();
       await this.router.navigate(['/profil'], { state: { profileSaved: true } });
     } catch {
-      this.error.set('Impossible d’enregistrer votre profil. Vos modifications sont conservées.');
+      this.error.set('Ce n’est pas encore enregistré. Réessayez.');
     } finally {
       this.busy.set(false);
     }

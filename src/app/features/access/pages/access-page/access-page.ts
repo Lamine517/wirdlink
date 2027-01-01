@@ -74,18 +74,16 @@ export class AccessPage {
     } catch (error) {
       if (error instanceof InvalidCodeError) {
         this.code.setErrors({ incorrect: true });
-        this.error.set('Ce code est incorrect ou a expiré. Vérifiez-le auprès du responsable.');
+        this.error.set('Ce code n’est pas bon. Demandez-le à la personne qui a créé le wird.');
       } else if (error instanceof RateLimitError) {
         this.retryAt.set(Date.now() + Math.max(1, error.retryAfterSeconds) * 1000);
-        this.error.set('Trop de tentatives. Patientez avant de réessayer.');
+        this.error.set('Trop d’essais. Attendez un peu, puis réessayez.');
       } else if (error instanceof GuestAccessError) {
-        this.error.set(
-          'La participation sans compte n’est pas disponible pour le moment. Réessayez plus tard.',
-        );
+        this.error.set('On ne peut pas participer pour le moment. Réessayez plus tard.');
       } else if (error instanceof ServiceUnavailableError) {
-        this.error.set('Impossible d’ouvrir ce wird. Réessayez dans un instant.');
+        this.error.set('Ce wird ne s’ouvre pas. Vérifiez Internet et réessayez.');
       } else {
-        this.error.set('Impossible d’ouvrir ce wird. Réessayez dans un instant.');
+        this.error.set('Ce wird ne s’ouvre pas. Vérifiez Internet et réessayez.');
       }
     } finally {
       this.clock.set(Date.now());

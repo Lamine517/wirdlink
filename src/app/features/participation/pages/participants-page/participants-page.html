@@ -1,13 +1,65 @@
 @if (selected(); as wird) {
   <app-wird-header
     [title]="wird.title"
-    [shareLink]="
-      wird.visibility === 'public' || wird.isOwner ? '/partage/' + wird.id : undefined
-    "
+    [shareLink]="wird.visibility === 'public' || wird.isOwner ? '/partage/' + wird.id : undefined"
     [accessCode]="wird.isOwner === true && wird.visibility === 'private'"
     [shareUrl]="shareOrigin + '/wird/' + wird.id"
   />
   <app-wird-tabs [wirdId]="wird.id" active="participants" />
+  <app-request-state [skeleton]="true" [loading]="loading()" [error]="error()" />
+  @if (groups().length) {
+    <section aria-labelledby="people-title">
+      <h2 class="people__title" id="people-title">
+        {{ parts().length | number }}
+        {{ (parts().length > 1 ? 'participations' : 'participation') | t }}
+      </h2>
+      <ul class="surface-card people">
+        @for (group of groups(); track group.key) {
+          <li class="participant">
+            <span class="participant__avatar" aria-hidden="true">
+              @if (group.name) {
+                {{ group.name.slice(0, 1).toLocaleUpperCase('fr') }}
+              } @else {
+                <app-icon name="users" [size]="24" />
+              }
+            </span>
+            <div class="participant__identity">
+              <h3>{{ group.name || ('Sans nom' | t) }}</h3>
+              @if (group.lastAt) {
+                <time class="text-secondary" [attr.datetime]="group.lastAt">{{
+                  since(group.lastAt)
+                }}</time>
+              }
+            </div>
+            <div class="participant__counts">
+              @if (group.completed > 0) {
+                <span
+                  ><app-icon name="check" [size]="18" /><strong>{{
+                    group.completed | number
+                  }}</strong>
+                  {{ 'lus' | t }}</span
+                >
+              }
+              @if (group.pending > 0) {
+                <span class="participant__pending"
+                  ><strong>{{ group.pending | number }}</strong> {{ 'à lire' | t }}</span
+                >
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  } @else if (!loading() && !error()) {
+    <app-empty-state
+      icon="assets/icons/phosphor/users-three.svg"
+      actionIcon="hand"
+      [title]="'Aucune participation ici' | t"
+      [description]="'Les participations apparaîtront ici.' | t"
+      [actionLabel]="store.available(wird.id) > 0 ? ('Je participe' | t) : ''"
+      [actionLink]="'/wird/' + wird.id"
+    />
+  }
   @if (stats(); as stats) {
     <app-wird-stats
       [wird]="wird"
@@ -16,63 +68,14 @@
       [offer]="passes.settings().enabled"
     />
   }
-  <p class="text-strong">
-    {{ '{count} lus sur {target}' | t: { count: store.completed(wird.id), target: wird.target } }}
-  </p>
-  <p class="text-secondary">{{ 'Seuls les noms choisis sont affichés.' | t }}</p>
-  <app-request-state [skeleton]="true" [loading]="loading()" [error]="error()" />
-  @for (group of groups(); track group.key) {
-    <article class="surface-card participant">
-      <div class="participant__identity">
-        <span class="participant__avatar" aria-hidden="true">
-          @if (group.name) {
-            {{ group.name.slice(0, 1).toLocaleUpperCase('fr') }}
-          } @else {
-            <app-icon name="users" [size]="24" />
-          }
-        </span>
-        <div>
-          <h2>{{ group.name || ('Sans nom' | t) }}</h2>
-          <p class="text-secondary">
-            {{ group.count }}
-            {{ (group.count > 1 ? ('participations' | t) : ('participation' | t)) | t }}
-            @if (group.lastAt) {
-              · <time [attr.datetime]="group.lastAt">{{ since(group.lastAt) }}</time>
-            }
-          </p>
-        </div>
-      </div>
-      <div class="participant__counts">
-        @if (group.completed > 0) {
-          <span
-            ><app-icon name="check" [size]="18" />{{ group.completed | number }}
-            {{ 'lus' | t }}</span
-          >
-        }
-        @if (group.pending > 0) {
-          <span>{{ group.pending | number }} {{ 'à lire' | t }}</span>
-        }
-      </div>
-    </article>
-  } @empty {
-    @if (!loading() && !error()) {
-      <app-empty-state
-        [title]="'Aucune participation ici' | t"
-        [description]="'Les participations apparaîtront ici.' | t"
-      />
-    }
-  }
-  @if (store.available(wird.id) > 0) {
-    <a class="button button--accent" [routerLink]="['/wird', wird.id]"
-      ><app-icon name="hand" [size]="24" />{{ 'Je participe' | t }}</a
-    >
-  }
 } @else {
   <app-back-button />
   <h1>{{ 'Participants' | t }}</h1>
   <app-empty-state
-    [title]="'Wird indisponible' | t"
-    [description]="'Retrouvez ce wird depuis son lien d’accès.' | t"
+    icon="assets/icons/phosphor/lock-key.svg"
+    actionIcon="home"
+    [title]="'Ce wird n’est pas là' | t"
+    [description]="'Ouvrez le lien que vous avez reçu.' | t"
     [actionLabel]="'Retour à l’accueil' | t"
     actionLink="/"
   />

@@ -26,7 +26,7 @@ function formatDay(utc: number): string {
   return new Date(utc).toISOString().slice(0, 10);
 }
 
-function addDays(iso: string, days: number): string {
+export function addDays(iso: string, days: number): string {
   return formatDay(utcDay(iso) + days * DAY);
 }
 

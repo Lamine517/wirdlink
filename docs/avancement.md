@@ -158,3 +158,46 @@ d’incrément collectif avant confirmation, mode hors ligne ; thèmes et contra
 titre stable et fondu ; 320/390/1440 et texte 200 %, aucune exception JavaScript.
 La vibration réelle sur matériel et la recette sur appareils physiques ne sont pas vérifiées.
 Supabase et les services externes restent en attente.
+
+## Tasbih libre et accueil selon les habitudes (1er janvier 2027)
+
+Onglet Tasbih, trois modèles, réglages par roue dentée, compteur ouvert dès « Je commence ».
+L'accueil propose la part en cours, sinon le wird habituel pas encore fait ; la dernière quantité
+est déjà inscrite. États vides illustrés, Réglages réorganisés, fond blanc, police arabe Noto Naskh.
+Voir la décision 0022.
+
+Restent à vérifier : téléphones physiques (son, vibration, écran allumé) et données réelles.
+Déjà présents avant ce lot : 7 tests « Application updates » en échec.
+
+## Création sur une page, mots simples et revue des écrans (1er janvier 2027)
+
+Création ramenée à une page (décision 0023). Textes français simplifiés, icônes sur les actions,
+aide illustrée, profil sans connexion expliqué, part à prendre visible plus haut, invitation à
+installer placée après les wirds. `check:frontend` adapté au nouveau parcours ; il attend la fin du
+glissement des pages avant de mesurer.
+
+Cartes de wird sur trois lignes et entièrement touchables. Détail : avancement en barre, puis texte,
+puis choix de la part ; le bouton principal reste visible. Participants : une seule liste, puis
+l'historique pour le responsable. Don : le champ « Autre montant » s'ouvre à la demande. Rappels :
+interrupteur dans Réglages, gardé sur l'appareil.
+
+Limite connue : les rappels ne s'affichent que lorsque WirdLink est ouvert ; un vrai message à
+distance demande un service d'envoi.
+
+## Répétition, signalement, messages et haut de page (1er janvier 2027)
+
+Trois choix de répétition (décision 0024), les dates juste en dessous. « Signaler ce wird »
+(décision 0025) : migration à appliquer avant la mise en ligne. L'accueil s'appelle « Les wirds »,
+car il montre aussi ceux des autres ; « Mes parts » reste ce que la personne lit. Messages d'erreur
+en mots courants. Le haut de page part en descendant et revient en remontant. Pendant le chargement,
+ni nombre, ni filtre, ni invitation à installer.
+
+Une personne peut compter avec son propre tasbih : « J’ai mon tasbih » remplace le compteur par
+« J’ai fini », et ce choix est gardé sur le téléphone. États d'une part : À lire, En cours, Fini.
+Dates : deux questions à deux réponses ; le calendrier ne s'ouvre que pour un autre jour. En
+défilant, le nom du wird prend la place de « Retour » et reste visible.
+
+Tailles contrôlées : 280 à 844 px de large, texte agrandi jusqu'à 200 %, français et arabe.
+
+Reste à décider : l'onglet de connexion « Téléphone », encore indisponible.
+Reste à faire : essai avec de vrais utilisateurs peu habitués, sur leurs téléphones.

@@ -11,7 +11,6 @@ import {
   signal,
 } from '@angular/core';
 import { LocalMedia } from '../../data-access/creation-draft';
-import { AppConfig } from '../../../../core/config/app-config';
 
 const MAX_RECORDING_SECONDS = 600;
 const RECORDING_TYPES = [
@@ -29,16 +28,16 @@ const RECORDING_TYPES = [
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DraftMedia {
+  readonly kind = input.required<'image' | 'audio'>();
   readonly image = input<LocalMedia | null>(null);
   readonly audio = input<LocalMedia | null>(null);
   readonly error = input('');
   readonly fileSelected = output<{ kind: 'image' | 'audio'; file: File }>();
   readonly removeRequested = output<'image' | 'audio'>();
-  protected readonly features = inject(AppConfig).features;
 
   protected readonly canRecord =
     typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
-  protected readonly recording = signal(false);
+  readonly recording = signal(false);
   protected readonly elapsed = signal(0);
   protected readonly recordError = signal('');
   private recorder: MediaRecorder | null = null;
@@ -67,7 +66,9 @@ export class DraftMedia {
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      this.recordError.set('Le micro n’est pas accessible. Autorisez-le, ou importez un fichier.');
+      this.recordError.set(
+        'WirdLink n’entend pas votre voix. Touchez « Autoriser » quand le téléphone le demande.',
+      );
       return;
     }
     const type = RECORDING_TYPES.find((candidate) => MediaRecorder.isTypeSupported(candidate));

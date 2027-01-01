@@ -10,14 +10,15 @@
   text-align: center;
   animation: content-enter 200ms ease-out;
 
-  &__icon {
-    display: grid;
-    place-items: center;
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    background: var(--color-bg-muted);
+  &__picture {
+    position: relative;
+    width: 160px;
   }
+
+  &__picture svg {
+    display: block;
+  }
+
   h2,
   p {
     margin: 0;
@@ -37,8 +38,28 @@
   }
 }
 
+.empty-state__string {
+  fill: none;
+  stroke: var(--color-progress-empty);
+  stroke-width: 2;
+}
+
+.empty-state__bead {
+  fill: var(--color-primary);
+
+  &--gold {
+    fill: var(--color-accent);
+  }
+}
+
+.empty-state__tassel {
+  fill: var(--color-accent);
+}
+
 .empty-state__glyph {
-  display: block;
+  position: absolute;
+  top: 44px;
+  left: 50px;
   width: 60px;
   height: 60px;
   background: var(--color-primary);

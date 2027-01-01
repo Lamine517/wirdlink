@@ -42,7 +42,7 @@ export class Appearance {
       localStorage.setItem(STORAGE_KEY, value);
     } catch {
       this.warning.set(
-        'Ce choix reste appliqué pour cette session, mais n’a pas pu être enregistré.',
+        'Ce téléphone ne garde pas ce choix. Il faudra le refaire la prochaine fois.',
       );
     }
   }

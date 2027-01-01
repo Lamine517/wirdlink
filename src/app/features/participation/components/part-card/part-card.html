@@ -43,7 +43,7 @@
           {{ '{count} sur {target} comptées' | t: { count: counted, target: part.quantity } }}
         </p>
       }
-      @if (tasbih()) {
+      @if (tasbih() && !(options.own() && counted === 0)) {
         <a class="button button--accent" [routerLink]="['/mes-parts', part.id, 'compteur']"
           ><app-icon name="play" [size]="24" />{{
             counted === 0 ? ('Commencer' | t) : ('Reprendre' | t)
@@ -66,6 +66,11 @@
         >
           <app-icon name="check" [size]="22" />{{ 'J’ai fini' | t }}
         </button>
+        @if (tasbih()) {
+          <a class="part-row__finish" [routerLink]="['/mes-parts', part.id, 'compteur']">
+            <app-icon name="hand" [size]="18" />{{ 'Voir ma part' | t }}
+          </a>
+        }
       }
     </div>
   }
@@ -88,8 +93,9 @@
       <ul>
         @for (part of group().finished; track part.id) {
           <li>
-            <span>{{ part.name || ('Sans nom' | t) }}</span
-            ><strong>{{ part.quantity | number }} {{ 'lus' | t }}</strong>
+            <span>{{ part.name || ('Sans nom' | t) }}</span><strong
+              >{{ part.quantity | number }} {{ 'lus' | t }}</strong
+            >
           </li>
         }
       </ul>

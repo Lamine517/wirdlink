@@ -1,14 +1,14 @@
 <div class="tasbih-toolbar">
   <app-back-button fallback="/mes-parts" />
-  @if (part() && wird() && !part()?.finished) {
+  @if (part() && wird() && !part()?.finished && !options.own()) {
     <button
       class="icon-button tasbih-options"
       type="button"
-      [attr.aria-label]="'Options du compteur' | t"
-      [title]="'Options du compteur' | t"
-      (click)="confirmReset.set(false); options.open()"
+      [attr.aria-label]="'Réglages du tasbih' | t"
+      [title]="'Réglages du tasbih' | t"
+      (click)="confirmReset.set(false); sheet.open()"
     >
-      <app-icon name="settings" [size]="24" />
+      <app-icon name="settings" [size]="26" />
     </button>
   }
 </div>
@@ -16,21 +16,6 @@
   @if (wird(); as wird) {
     <header class="tasbih-header">
       <h1 dir="auto">{{ wird.title }}</h1>
-      @if (!part.finished) {
-        <span
-          class="status-chip"
-          [class.status-chip--progress]="count() > 0 && !reached()"
-          [class.status-chip--done]="reached()"
-        >
-          @if (reached()) {
-            <app-icon name="check" [size]="16" />{{ 'Objectif atteint' | t }}
-          } @else if (count() > 0) {
-            {{ 'En cours' | t }}
-          } @else {
-            {{ 'Pris' | t }}
-          }
-        </span>
-      }
       @if (part.name) {
         <bdi class="tasbih-header__name">{{ part.name }}</bdi>
       }
@@ -39,67 +24,14 @@
       @if (counter.warning()) {
         <p class="feedback" role="status">{{ counter.warning() | t }}</p>
       }
-      <section class="tasbih" [attr.aria-label]="'Compter ma part' | t">
-        <button
-          class="tasbih__circle"
-          [class.tasbih__circle--complete]="reached()"
-          type="button"
-          [disabled]="reached() || finishing()"
-          [attr.aria-label]="
-            'Ajouter une lecture. {count} sur {target} comptées.'
-              | t: { count: count(), target: part.quantity }
-          "
-          (click)="increment()"
-          (keydown)="preventRepeat($event)"
-        >
-          <svg class="tasbih__beads" viewBox="0 0 200 200" aria-hidden="true">
-            <circle class="tasbih__string" cx="100" cy="100" r="86" />
-            <circle class="tasbih__marker" cx="100" cy="186" r="9" />
-            @for (bead of beads(); track $index) {
-              <circle
-                class="tasbih__bead"
-                [class.tasbih__bead--lit]="$index < lit()"
-                [class.tasbih__bead--last]="$index === lit() - 1 && !reached()"
-                [attr.cx]="bead.x"
-                [attr.cy]="bead.y"
-                r="6.5"
-              />
-            }
-          </svg>
-          <span class="tasbih__center" aria-hidden="true">
-            @if (reached()) {
-              <app-icon name="check" [size]="40" />
-            }
-            <strong class="tasbih__value">{{ count() | number }}</strong>
-            <span class="tasbih__target">{{ 'sur {target}' | t: { target: part.quantity } }}</span>
-            @if (rounds() > 1 && !reached()) {
-              <span class="tasbih__round">{{
-                'Tour {round} sur {rounds}' | t: { round: round(), rounds: rounds() }
-              }}</span>
-            }
-          </span>
-        </button>
-        <p class="tasbih__guidance" role="status">
-          @if (reached()) {
-            {{ 'Objectif atteint !' | t }}
-          } @else {
-            <app-icon name="tap" [size]="20" />{{ 'Touchez le chapelet pour compter' | t }}
-          }
-        </p>
-        @if (!reached()) {
-          <p class="tasbih__remaining">
-            {{ 'Encore {count} à lire' | t: { count: part.quantity - count() } }}
+      @if (options.own()) {
+        <section class="tasbih tasbih--own" [attr.aria-label]="'Ma part' | t">
+          <p class="tasbih__quantity">
+            <strong>{{ part.quantity | number }}</strong> {{ 'lectures' | t }}
           </p>
-        }
-        <button
-          type="button"
-          class="tasbih__undo"
-          [disabled]="count() === 0 || finishing()"
-          (click)="undo()"
-        >
-          <app-icon name="undo" [size]="20" />{{ 'Annuler le dernier appui' | t }}
-        </button>
-        @if (reached()) {
+          <p class="tasbih__own-hint">
+            {{ 'Comptez avec votre tasbih. Revenez ici quand vous avez fini.' | t }}
+          </p>
           <button
             type="button"
             class="button button--primary tasbih__finish"
@@ -107,40 +39,106 @@
             (click)="finish()"
           >
             <app-icon name="check" [size]="22" />{{
-              finishing() ? ('Confirmation…' | t) : ('J’ai fini' | t)
+              (finishing() ? 'Confirmation…' : 'J’ai fini') | t
             }}
           </button>
-          <p class="tasbih__hint">
-            {{
-              network.online()
-                ? ('Confirmez pour terminer votre part.' | t)
-                : ('Votre compteur est conservé. Reconnectez-vous pour confirmer.' | t)
-            }}
+          @if (!network.online()) {
+            <p class="tasbih__hint">{{ 'Il faut Internet pour dire que vous avez fini.' | t }}</p>
+          }
+          <button
+            type="button"
+            class="tasbih__tool tasbih__count-here"
+            [disabled]="finishing()"
+            (click)="options.setOwn(false)"
+          >
+            <app-icon name="tap" [size]="22" />{{ 'Compter ici' | t }}
+          </button>
+        </section>
+      } @else {
+        <section class="tasbih" [attr.aria-label]="'Compter ma part' | t">
+          <app-tasbih-counter
+            [count]="count()"
+            [target]="part.quantity"
+            [disabled]="reached() || finishing()"
+            (counted)="increment()"
+          />
+          <p class="tasbih__guidance" role="status">
+            @if (reached()) {
+              <app-icon name="check" [size]="24" />{{ 'Objectif atteint !' | t }}
+            } @else {
+              <app-icon name="tap" [size]="24" />{{ 'Touchez pour compter' | t }}
+            }
           </p>
-        }
-      </section>
+          @if (rounds() > 1 && !reached()) {
+            <p class="tasbih__remaining tasbih__round">
+              {{ 'Tour {round} sur {rounds}' | t: { round: round(), rounds: rounds() } }}
+            </p>
+          }
+          <div class="tasbih__tools">
+            @if (count() > 0) {
+              <button
+                type="button"
+                class="tasbih__tool tasbih__undo"
+                [disabled]="finishing()"
+                (click)="undo()"
+              >
+                <app-icon name="minus" [size]="22" />{{ 'Enlever 1' | t }}
+              </button>
+            } @else {
+              <button type="button" class="tasbih__tool tasbih__own" (click)="options.setOwn(true)">
+                <app-icon name="tasbih" [size]="22" />{{ 'J’ai mon tasbih' | t }}
+              </button>
+            }
+          </div>
+          @if (reached()) {
+            <button
+              type="button"
+              class="button button--primary tasbih__finish"
+              [disabled]="!network.online() || finishing()"
+              (click)="finish()"
+            >
+              <app-icon name="check" [size]="22" />{{
+                finishing() ? ('Confirmation…' | t) : ('J’ai fini' | t)
+              }}
+            </button>
+            <p class="tasbih__hint">
+              {{
+                network.online()
+                  ? ('Confirmez pour terminer votre part.' | t)
+                  : ('Votre compteur est gardé. Il faut Internet pour finir.' | t)
+              }}
+            </p>
+          }
+        </section>
+      }
     } @else {
       <app-empty-state
+        icon="assets/icons/phosphor/check.svg"
+        actionIcon="hand"
         [title]="'Cette part est terminée' | t"
-        [description]="'Votre lecture a déjà été confirmée. Merci !' | t"
+        [description]="'Vous avez déjà tout lu. Merci !' | t"
         [actionLabel]="'Mes parts' | t"
         actionLink="/mes-parts"
       />
     }
   } @else {
-    <h1>{{ 'Compteur indisponible' | t }}</h1>
+    <h1>{{ 'Ce compteur n’est pas là' | t }}</h1>
     <app-empty-state
+      icon="assets/icons/phosphor/lock-key.svg"
+      actionIcon="hand"
       [title]="'Ouvrez d’abord le wird' | t"
-      [description]="'Utilisez le lien d’accès du responsable pour retrouver cette lecture.' | t"
+      [description]="'Ouvrez le lien que vous avez reçu pour retrouver cette lecture.' | t"
       [actionLabel]="'Mes parts' | t"
       actionLink="/mes-parts"
     />
   }
 } @else {
-  <h1>{{ 'Part introuvable' | t }}</h1>
+  <h1>{{ 'Cette part n’est pas là' | t }}</h1>
   <app-empty-state
+    icon="assets/icons/phosphor/magnifying-glass.svg"
+    actionIcon="hand"
     [title]="'Retrouvez vos lectures' | t"
-    [description]="'Ce compteur n’est pas disponible sur cet appareil.' | t"
+    [description]="'Ce compteur n’est pas sur ce téléphone.' | t"
     [actionLabel]="'Mes parts' | t"
     actionLink="/mes-parts"
   />
@@ -149,55 +147,23 @@
   <p class="feedback feedback--error" role="alert">{{ error() | t }}</p>
 }
 <app-bottom-sheet
-  #options
+  #sheet
   panelId="tasbih-options"
-  [title]="confirmReset() ? 'Recommencer le compteur ?' : 'Options du compteur'"
+  [title]="confirmReset() ? 'Recommencer le compteur ?' : 'Réglages du tasbih'"
 >
   @if (confirmReset()) {
     <div class="tasbih-settings">
-      <p>{{ 'Seul ce compteur revient à zéro. Votre part reste réservée.' | t }}</p>
+      <p>{{ 'Le compteur revient à zéro. La part est toujours à vous.' | t }}</p>
       <button type="button" class="button button--outline" (click)="confirmReset.set(false)">
         {{ 'Garder le compteur' | t }}
       </button>
-      <button type="button" class="button button--danger" (click)="reset(options)">
+      <button type="button" class="button button--danger" (click)="reset(sheet)">
         <app-icon name="undo" [size]="22" />{{ 'Recommencer à zéro' | t }}
       </button>
     </div>
   } @else {
     <div class="tasbih-settings">
-      @if (vibration.supported) {
-        <label class="switch-field"
-          ><span>{{ 'Vibrer à l’objectif' | t }}</span
-          ><input
-            type="checkbox"
-            role="switch"
-            [checked]="counter.haptics().atGoal"
-            (change)="changeVibration('atGoal', $event)"
-        /></label>
-        <label class="switch-field"
-          ><span>{{ 'Vibrer à chaque appui' | t }}</span
-          ><input
-            type="checkbox"
-            role="switch"
-            [checked]="counter.haptics().onTap"
-            (change)="changeVibration('onTap', $event)"
-        /></label>
-        <p class="text-secondary">
-          {{ 'La vibration dépend de votre appareil et de ses réglages.' | t }}
-        </p>
-      } @else {
-        <p class="text-secondary">
-          {{
-            'Ce navigateur ne propose pas la vibration. L’objectif est toujours signalé à l’écran.'
-              | t
-          }}
-        </p>
-      }
-      @if (vibration.unavailable()) {
-        <p class="text-secondary">
-          {{ 'La vibration n’a pas pu démarrer. Le compteur reste utilisable.' | t }}
-        </p>
-      }
+      <app-tasbih-options-panel (modelChosen)="sheet.close()" />
       <button
         type="button"
         class="button button--outline"

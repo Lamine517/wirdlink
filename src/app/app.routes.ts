@@ -1,7 +1,6 @@
 import { AuthFlow } from './features/auth/data-access/auth-flow';
 import { inject } from '@angular/core';
 import { WirdStore } from './core/wird-store';
-import { contentReady, scheduleReady } from './features/creation/guards/draft-guards';
 import { Router, Routes } from '@angular/router';
 import { AppConfig } from './core/config/app-config';
 import { readableWird } from './features/access/data-access/wird-access';
@@ -13,7 +12,17 @@ export const routes: Routes = [
     path: '',
     loadComponent: () =>
       import('./features/wirds/pages/home-page/home-page').then((m) => m.HomePage),
-    title: 'Mes wirds · WirdLink',
+    title: 'Les wirds · WirdLink',
+  },
+  {
+    path: 'tasbih',
+    // No wait for the server: counting must open at once, even offline.
+    canActivate: [() => inject(AppConfig).features().tasbih || inject(Router).parseUrl('/')],
+    loadComponent: () =>
+      import('./features/tasbih/pages/free-tasbih-page/free-tasbih-page').then(
+        (m) => m.FreeTasbihPage,
+      ),
+    title: 'Tasbih · WirdLink',
   },
   {
     path: 'mes-parts',
@@ -49,6 +58,13 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/wirds/pages/edit-wird-page/edit-wird-page').then((m) => m.EditWirdPage),
     title: 'Modifier le wird · WirdLink',
+  },
+  {
+    path: 'wird/:id/signaler',
+    canActivate: [readableWird],
+    loadComponent: () =>
+      import('./features/report/pages/report-page/report-page').then((m) => m.ReportPage),
+    title: 'Signaler ce wird · WirdLink',
   },
   {
     path: 'wird/:id',
@@ -170,21 +186,9 @@ export const routes: Routes = [
       import('./features/creation/pages/content-page/content-page').then((m) => m.ContentPage),
     title: 'Mon wird · WirdLink',
   },
-  {
-    path: 'creer/calendrier',
-    canActivate: [contentReady],
-    loadComponent: () =>
-      import('./features/creation/pages/schedule-page/schedule-page').then((m) => m.SchedulePage),
-    title: 'Quand ? · WirdLink',
-  },
-  {
-    path: 'creer/apercu',
-    canActivate: [contentReady, scheduleReady],
-    loadComponent: () =>
-      import('./features/creation/pages/preview-page/preview-page').then((m) => m.PreviewPage),
-    title: 'Aperçu · WirdLink',
-  },
-
+  // Former steps, kept for links and sign-in returns already in use.
+  { path: 'creer/calendrier', redirectTo: 'creer/contenu' },
+  { path: 'creer/apercu', redirectTo: 'creer/contenu' },
   {
     path: 'aide',
     loadComponent: () =>
@@ -194,13 +198,15 @@ export const routes: Routes = [
       editable: 'help',
       title: 'Comment participer ?',
       paragraphs: [
-        'Choisissez un wird, puis Je participe. Choisissez votre quantité et confirmez avec Je commence.',
-        'Retrouvez vos engagements dans Mes parts. Touchez J’ai fini après votre lecture.',
-        'Pour créer un wird, choisissez Créer, renseignez son nom et son objectif, puis vérifiez l’aperçu. Connectez-vous pour le publier.',
-        'Dans le menu Plus de votre wird, vous pouvez le modifier, le partager, le dupliquer ou le supprimer.',
-        'Dans Réglages, vous pouvez choisir la langue et le thème, ou installer l’application sur votre écran d’accueil.',
-        'Pour compter vos lectures, ouvrez Mes parts puis le compteur. Chaque appui ajoute une lecture. À la fin, confirmez avec J’ai fini.',
+        'Choisissez un wird et touchez Je participe. Choisissez votre nombre, puis touchez Je commence.',
+        'Le compteur s’ouvre. Touchez-le à chaque lecture.',
+        'Quand vous avez tout lu, touchez J’ai fini. Vous retrouvez tout dans Mes parts.',
+        'Pour créer un wird, touchez Créer. Écrivez le nom et le nombre, puis touchez Publier. Il faut se connecter pour publier.',
+        'Pour modifier, partager, copier ou supprimer votre wird, ouvrez-le et touchez les trois points.',
+        'Tasbih sert à compter librement, sans wird.',
+        'Touchez la roue pour changer la langue, les couleurs ou le tasbih.',
       ],
+      icons: ['hand', 'tap', 'check', 'plus', 'more', 'tasbih', 'settings'],
     },
   },
   {
@@ -211,7 +217,7 @@ export const routes: Routes = [
     data: {
       title: 'Vos informations',
       paragraphs: [
-        'Votre brouillon et votre compteur restent sur cet appareil. Vos wirds et vos parts sont enregistrés avec votre session.',
+        'Votre compteur et le wird que vous préparez restent sur ce téléphone. Vos wirds publiés et vos parts sont gardés sur Internet.',
         'Vous pouvez vous connecter avec Google ou un lien reçu par email. Votre profil est facultatif.',
         'Votre prénom, votre nom et votre organisation peuvent apparaître comme auteur de vos wirds. ',
         'Depuis Mon profil, vous pouvez modifier vos informations, vous déconnecter ou supprimer votre compte et vos wirds.',
@@ -230,7 +236,7 @@ export const routes: Routes = [
       title: 'Règles d’utilisation',
       paragraphs: [
         'WirdLink est un projet bénévole et gratuit. Les dons sont facultatifs et ne donnent aucun avantage dans l’application.',
-        'Les parts sont réservées au moment de leur confirmation. Confirmez vos lectures terminées pour actualiser la progression collective.',
+        'Quand vous touchez Je commence, la part est à vous. Quand vous touchez J’ai fini, vos lectures s’ajoutent au total de tous.',
         'Publiez seulement les textes, images et audios que vous avez le droit de partager. Ne publiez pas les informations personnelles d’une autre personne sans son accord.',
       ],
     },

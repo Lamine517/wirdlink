@@ -1,8 +1,19 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Translate } from '../../../../shared/pipes/translate';
+import { Icon } from '../../../../shared/components/icon/icon';
 import { BackButton } from '../../../../shared/components/back-button/back-button';
 import { PaymentMethods } from '../../../../shared/components/payment-methods/payment-methods';
 import { I18nService } from '../../../../core/services/i18n';
@@ -10,7 +21,7 @@ import { AppConfig } from '../../../../core/config/app-config';
 
 @Component({
   selector: 'app-support-page',
-  imports: [Translate, BackButton, PaymentMethods, ReactiveFormsModule, DecimalPipe],
+  imports: [Translate, Icon, BackButton, PaymentMethods, ReactiveFormsModule, DecimalPipe],
   templateUrl: './support-page.html',
   styleUrl: './support-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,12 +39,17 @@ export class SupportPage {
       Math.abs(value - 1000) < Math.abs(best - 1000) ? value : best,
     );
   });
+  /** The field appears only for those who want another amount. */
+  protected readonly other = signal(false);
+  private readonly customField = viewChild<ElementRef<HTMLInputElement>>('customField');
+  private readonly injector = inject(Injector);
   protected readonly custom = new FormControl('', { nonNullable: true });
   private readonly customValue = toSignal(this.custom.valueChanges, { initialValue: '' });
 
   protected readonly amount = computed(() => {
     const typed = this.customValue().replace(/\s/g, '');
-    return typed ? Number(typed) : this.selected();
+    if (!this.other()) return this.selected();
+    return typed ? Number(typed) : null;
   });
   protected readonly valid = computed(() => {
     const amount = this.amount();
@@ -48,6 +64,12 @@ export class SupportPage {
 
   protected choose(amount: number): void {
     this.picked.set(amount);
+    this.other.set(false);
     this.custom.setValue('');
+  }
+
+  protected openOther(): void {
+    this.other.set(true);
+    afterNextRender(() => this.customField()?.nativeElement.focus(), { injector: this.injector });
   }
 }

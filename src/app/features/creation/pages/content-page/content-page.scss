@@ -32,3 +32,55 @@
     }
   }
 }
+
+fieldset p {
+  margin: var(--space-8) 0 0;
+}
+
+.recurrence-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+}
+
+.recurrence-options .button {
+  min-height: 48px;
+}
+
+.recurrence-options input:checked + .button {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  box-shadow: none;
+}
+
+.dates {
+  display: block;
+  margin-top: var(--space-16);
+}
+
+.dates__question {
+  display: grid;
+  gap: var(--space-8);
+
+  & + & {
+    margin-top: var(--space-20);
+  }
+
+  p {
+    margin: 0;
+    font-weight: 800;
+  }
+
+  .option-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  }
+}
+
+.options {
+  display: grid;
+  gap: var(--space-12);
+  margin: var(--space-16) 0;
+}
+
+.options h2 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-card-title);
+}

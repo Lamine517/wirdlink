@@ -12,7 +12,7 @@ import { ChangeDetectionStrategy, Component, effect, input, signal } from '@angu
         [alt]="'QR code pour ouvrir WirdLink sur le téléphone' | t"
       />
     } @else {
-      <p role="status">{{ (error() ? 'QR indisponible' : 'Préparation du QR…') | t }}</p>
+      <p role="status">{{ (error() ? 'Le code ne s’affiche pas' : 'Le code arrive…') | t }}</p>
     }`,
   styles: `
     :host {

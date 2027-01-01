@@ -7,12 +7,28 @@
 
 .tasbih-toolbar {
   @include mixins.flex-row(12px, space-between);
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.tasbih__tool {
+  @include mixins.flex-row(8px, center);
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-medium);
+  background: var(--color-bg-surface);
+  color: var(--color-primary);
+  font-size: var(--font-size-body);
+  cursor: pointer;
 }
 
 .tasbih-header {
   @include mixins.flex-row(var(--space-8), center);
   flex-wrap: wrap;
-  margin: var(--space-8) 0 var(--space-24);
+  margin: var(--space-8) 0;
   text-align: center;
 
   h1 {
@@ -32,111 +48,22 @@
 .tasbih {
   display: grid;
   justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
-}
 
-.tasbih__circle {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: min(100%, 19rem);
-  aspect-ratio: 1;
-  margin-bottom: var(--space-12);
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--color-bg-surface);
-  color: var(--color-text-primary);
-  box-shadow: var(--shadow-card);
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-
-  &:disabled {
-    opacity: 1;
-    cursor: default;
+  /* The string runs from one edge of the screen to the other. */
+  app-tasbih-counter {
+    width: calc(100% + 2 * var(--space-16));
   }
-}
 
-.tasbih__beads {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.tasbih__string {
-  fill: none;
-  stroke: var(--color-progress-empty);
-  stroke-width: 1.5;
-}
-
-.tasbih__marker {
-  fill: var(--color-accent);
-  stroke: var(--color-text-on-accent);
-  stroke-width: 1.5;
-}
-
-.tasbih__bead {
-  fill: var(--color-bg-muted);
-  stroke: var(--color-progress-empty);
-  stroke-width: 1.5;
-  transform-box: fill-box;
-  transform-origin: center;
-
-  &--lit {
-    fill: var(--color-primary);
-    stroke: var(--color-primary);
+  &--free {
+    margin-top: var(--space-24);
   }
-}
-
-.tasbih__center {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
-  width: 68%;
-  aspect-ratio: 1;
-  min-width: 0;
-  border-radius: 50%;
-  background: var(--color-bg-app);
-}
-
-.tasbih__circle--complete .tasbih__center {
-  background: var(--color-primary);
-  color: var(--color-text-inverse);
-
-  .tasbih__target {
-    color: inherit;
-  }
-}
-
-.tasbih__round {
-  font-size: var(--font-size-small);
-  font-weight: 800;
-  color: var(--color-primary);
-}
-
-.tasbih__value {
-  max-width: 100%;
-  font-size: clamp(2rem, 12vw, 3.75rem);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
-  letter-spacing: -0.04em;
-  overflow-wrap: anywhere;
-}
-
-.tasbih__target {
-  color: var(--color-text-secondary);
-  font-size: 1rem;
-  line-height: 1.4;
 }
 
 .tasbih__guidance {
   @include mixins.flex-row(var(--space-8), center);
   margin: 0;
-  font-size: var(--font-size-small);
   font-weight: 800;
   text-align: center;
 }
@@ -146,26 +73,24 @@
   margin: 0;
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
+  text-align: center;
 }
 
-.tasbih__undo {
-  @include mixins.flex-row(8px, center);
+.tasbih__tools {
+  @include mixins.flex-row(var(--space-8), center);
+  flex-wrap: wrap;
   min-height: 48px;
-  padding: 8px 12px;
-  border: 0;
-  border-radius: var(--radius-small);
-  background: transparent;
+  margin-top: var(--space-8);
+}
+
+.tasbih__tool:disabled {
+  border-color: var(--color-bg-muted);
   color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
 }
 
 .tasbih__finish {
   width: 100%;
   margin-top: var(--space-4);
-}
-
-.tasbih__hint {
-  text-align: center;
 }
 
 .tasbih-settings {
@@ -176,50 +101,24 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .tasbih__circle,
-  .tasbih__undo {
-    transition:
-      transform 160ms ease,
-      box-shadow 200ms ease,
-      background-color 200ms ease;
-  }
+.tasbih--own {
+  gap: var(--space-16);
+  margin-top: var(--space-32);
+  text-align: center;
 
-  .tasbih__circle:not(:disabled):active {
-    transform: scale(0.98);
-  }
-
-  .tasbih__circle--complete {
-    animation: goal-reached 480ms ease-out;
-  }
-
-  .tasbih__bead {
-    transition: fill 160ms ease;
-  }
-
-  .tasbih__bead--last {
-    animation: bead-slide 220ms ease-out;
-  }
-
-  @keyframes bead-slide {
-    40% {
-      transform: scale(1.45);
-    }
-  }
-
-  @keyframes goal-reached {
-    50% {
-      box-shadow: 0 0 0 8px rgb(251 197 93 / 30%);
-    }
+  p {
+    margin: 0;
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .tasbih__circle:not(:disabled):hover {
-    box-shadow: 0 14px 32px rgb(31 42 48 / 16%);
-  }
+.tasbih__quantity strong {
+  display: block;
+  color: var(--color-primary);
+  font-size: 3.5rem;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
 
-  .tasbih__undo:not(:disabled):hover {
-    background: var(--color-bg-muted);
-  }
+.tasbih__own-hint {
+  max-width: 28ch;
 }

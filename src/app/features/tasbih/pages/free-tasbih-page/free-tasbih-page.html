@@ -1,0 +1,35 @@
+<div class="tasbih-toolbar">
+  <h1>{{ 'Tasbih' | t }}</h1>
+  <button
+    class="icon-button tasbih-options"
+    type="button"
+    [attr.aria-label]="'Réglages du tasbih' | t"
+    [title]="'Réglages du tasbih' | t"
+    (click)="sheet.open()"
+  >
+    <app-icon name="settings" [size]="26" />
+  </button>
+</div>
+<section class="tasbih tasbih--free" [attr.aria-label]="'Tasbih' | t">
+  <app-tasbih-counter [count]="options.free()" (counted)="increment()" />
+  <p class="tasbih__guidance">
+    <app-icon name="tap" [size]="24" />{{ 'Touchez pour compter' | t }}
+  </p>
+  <div class="tasbih__tools">
+    @if (options.free() > 0) {
+      <button type="button" class="tasbih__tool tasbih__undo" (click)="options.undoFree()">
+        <app-icon name="minus" [size]="22" />{{ 'Enlever 1' | t }}
+      </button>
+      <button type="button" class="tasbih__tool tasbih__restart" (click)="options.restartFree()">
+        <app-icon name="undo" [size]="22" />{{ 'Recommencer' | t }}
+      </button>
+    } @else if (options.canRestore()) {
+      <button type="button" class="tasbih__tool tasbih__restore" (click)="options.restoreFree()">
+        <app-icon name="undo" [size]="22" />{{ 'Reprendre mon compte' | t }}
+      </button>
+    }
+  </div>
+</section>
+<app-bottom-sheet #sheet panelId="tasbih-options" [title]="'Réglages du tasbih'">
+  <app-tasbih-options-panel (modelChosen)="sheet.close()" />
+</app-bottom-sheet>

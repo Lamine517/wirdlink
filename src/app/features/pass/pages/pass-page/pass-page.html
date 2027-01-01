@@ -40,7 +40,9 @@
       <section class="surface-card pass-status" aria-live="polite">
         @if (!auth.session()) {
           <p>{{ 'Connectez-vous pour voir ou essayer votre pass.' | t }}</p>
-          <a class="button button--outline" routerLink="/connexion">{{ 'Se connecter' | t }}</a>
+          <a class="button button--outline" routerLink="/connexion"
+            ><app-icon name="signIn" [size]="22" />{{ 'Se connecter' | t }}</a
+          >
         } @else if (status(); as current) {
           @if (current.active && current.kind && current.endsOn) {
             <p>
@@ -60,7 +62,7 @@
               [disabled]="busy()"
               (click)="startTrial()"
             >
-              {{ 'Commencer l’essai gratuit' | t }}
+              <app-icon name="play" [size]="22" />{{ 'Commencer l’essai gratuit' | t }}
             </button>
           } @else {
             <p>{{ 'Votre pass est terminé. Choisissez une formule pour continuer.' | t }}</p>

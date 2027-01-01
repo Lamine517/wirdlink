@@ -15,32 +15,44 @@
         <button
           type="button"
           class="button button--outline"
-          [class.button--selected]="!custom.value && selected() === value"
-          [attr.aria-pressed]="!custom.value && selected() === value"
+          [class.button--selected]="!other() && selected() === value"
+          [attr.aria-pressed]="!other() && selected() === value"
           (click)="choose(value)"
         >
           {{ value | number }} F
         </button>
       }
+      <button
+        type="button"
+        class="button button--outline support-other"
+        [class.button--selected]="other()"
+        [attr.aria-pressed]="other()"
+        (click)="openOther()"
+      >
+        <app-icon name="edit" [size]="20" />{{ 'Autre montant' | t }}
+      </button>
     </div>
-    <label class="support-custom" for="support-custom">{{ 'Autre montant' | t }}</label>
-    <div class="support-custom__field">
-      <input
-        id="support-custom"
-        inputmode="numeric"
-        autocomplete="off"
-        maxlength="8"
-        [placeholder]="'Ex. 3 000' | t"
-        [formControl]="custom"
-      /><span aria-hidden="true">F CFA</span>
-    </div>
-    @if (custom.value && !valid()) {
-      <p class="support-hint" role="alert">
-        {{
-          'Entre {min} et {max} F CFA.'
-            | t: { min: format(settings().min), max: format(settings().max) }
-        }}
-      </p>
+    @if (other()) {
+      <label class="support-custom" for="support-custom">{{ 'Écrivez le montant' | t }}</label>
+      <div class="support-custom__field">
+        <input
+          #customField
+          id="support-custom"
+          inputmode="numeric"
+          autocomplete="off"
+          maxlength="8"
+          [placeholder]="'Ex. 3 000' | t"
+          [formControl]="custom"
+        /><span aria-hidden="true">F CFA</span>
+      </div>
+      @if (custom.value && !valid()) {
+        <p class="support-hint" role="alert">
+          {{
+            'Entre {min} et {max} F CFA.'
+              | t: { min: format(settings().min), max: format(settings().max) }
+          }}
+        </p>
+      }
     }
   </section>
 

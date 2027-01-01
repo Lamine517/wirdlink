@@ -3,13 +3,14 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { WirdStore } from '../../../../core/wird-store';
+import { Icon } from '../../../../shared/components/icon/icon';
 import { BackButton } from '../../../../shared/components/back-button/back-button';
 import { RequestState } from '../../../../shared/components/request-state/request-state';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
 
 @Component({
   selector: 'app-edit-wird-page',
-  imports: [Translate, ReactiveFormsModule, BackButton, RequestState, EmptyState],
+  imports: [Translate, Icon, ReactiveFormsModule, BackButton, RequestState, EmptyState],
   template: `
     <app-back-button />
     <h1>{{ 'Modifier le wird' | t }}</h1>
@@ -17,7 +18,7 @@ import { EmptyState } from '../../../../shared/components/empty-state/empty-stat
       <form class="form-stack" [formGroup]="form" (ngSubmit)="save()">
         <label for="edit-title">{{ 'Nom du wird' | t }}</label>
         <input id="edit-title" formControlName="title" maxlength="100" required />
-        <label for="edit-target">{{ 'Objectif' | t }}</label>
+        <label for="edit-target">{{ 'Combien en tout' | t }}</label>
         <input
           id="edit-target"
           type="number"
@@ -29,16 +30,18 @@ import { EmptyState } from '../../../../shared/components/empty-state/empty-stat
           aria-describedby="edit-target-hint"
         />
         <p id="edit-target-hint" class="text-secondary">
-          {{ 'Au moins {minimum} : les parts déjà prises sont conservées.' | t: {minimum: minimum} }}
+          {{ 'Au moins {minimum}, car des parts sont déjà prises.' | t: { minimum: minimum } }}
         </p>
-        <label for="edit-description">{{ 'Description (facultatif)' | t }}</label>
+        <label for="edit-description">{{ 'Explication (si vous voulez)' | t }}</label>
         <textarea
           id="edit-description"
           formControlName="description"
           maxlength="1000"
           rows="3"
         ></textarea>
-        <label for="edit-instructions">{{ 'Consignes (facultatif)' | t }}</label>
+        <label for="edit-instructions">{{
+          'À lire avant de commencer (si vous voulez)' | t
+        }}</label>
         <textarea
           id="edit-instructions"
           formControlName="instructions"
@@ -46,21 +49,27 @@ import { EmptyState } from '../../../../shared/components/empty-state/empty-stat
           rows="4"
         ></textarea>
         <p class="text-secondary">
-          {{ 'Le calendrier, les fichiers et l’accès restent identiques pour les participants.' | t }}
+          {{ 'Les dates, la photo et la voix ne changent pas.' | t }}
         </p>
-        <app-request-state [error]="error()" [loading]="busy()" [loadingLabel]="'Enregistrement…' | t" />
+        <app-request-state
+          [error]="error()"
+          [loading]="busy()"
+          [loadingLabel]="'Enregistrement…' | t"
+        />
         <button
           class="button button--primary"
           type="submit"
           [disabled]="form.invalid || busy() || form.pristine"
         >
-          {{ 'Enregistrer' | t }}
+          <app-icon name="check" [size]="22" />{{ 'Enregistrer' | t }}
         </button>
       </form>
     } @else {
       <app-empty-state
-        [title]="'Modification indisponible' | t"
-        [description]="'Seul l’auteur peut modifier ce wird.' | t"
+        icon="assets/icons/phosphor/lock-key.svg"
+        actionIcon="home"
+        [title]="'Vous ne pouvez pas modifier ce wird' | t"
+        [description]="'Seule la personne qui a créé ce wird peut le modifier.' | t"
         [actionLabel]="'Retour à l’accueil' | t"
         actionLink="/"
       />
@@ -101,7 +110,7 @@ export class EditWirdPage {
     if (!this.wird?.isOwner || this.busy() || this.form.invalid) return;
     const changes = this.form.getRawValue();
     if (!changes.title.trim() || !Number.isSafeInteger(changes.target)) {
-      this.error.set('Vérifiez le nom et choisissez un objectif entier.');
+      this.error.set('Vérifiez le nom et le nombre.');
       return;
     }
     this.busy.set(true);
@@ -110,9 +119,7 @@ export class EditWirdPage {
       await this.store.update(this.id, changes);
       await this.router.navigate(['/wird', this.id]);
     } catch {
-      this.error.set(
-        'Enregistrement impossible. Vérifiez votre connexion et les parts déjà prises, puis réessayez.',
-      );
+      this.error.set('Ce n’est pas enregistré. Vérifiez Internet et le nombre, puis réessayez.');
     } finally {
       this.busy.set(false);
     }

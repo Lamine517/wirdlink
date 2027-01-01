@@ -54,7 +54,8 @@ export class PassPage {
       { id: 'month', price: settings.monthPrice, period: 'par mois' },
       { id: 'year', price: settings.yearPrice, period: 'par an' },
     ];
-    if (this.founderOpen()) list.push({ id: 'founder', price: settings.founderPrice, period: 'par an' });
+    if (this.founderOpen())
+      list.push({ id: 'founder', price: settings.founderPrice, period: 'par an' });
     return list;
   });
   protected readonly price = computed(
@@ -91,8 +92,8 @@ export class PassPage {
     } catch (error) {
       this.error.set(
         error instanceof PassError && error.code === 'trial_unavailable'
-          ? 'L’essai gratuit n’est plus disponible pour ce compte.'
-          : 'L’essai n’a pas pu démarrer. Réessayez.',
+          ? 'Vous avez déjà utilisé votre essai gratuit.'
+          : 'L’essai n’a pas commencé. Vérifiez Internet et réessayez.',
       );
     } finally {
       this.busy.set(false);
