@@ -5,8 +5,10 @@ import { countsInCurrentCycle, wirdPhase } from '../../../core/wird-cycle';
 export function usualQuantity(wirdId: string, parts: readonly Part[]): number | null {
   const own = parts.filter((part) => part.wirdId === wirdId);
   if (!own.length) return null;
-  return own.reduce((last, part) => ((part.createdAt ?? '') > (last.createdAt ?? '') ? part : last))
-    .quantity;
+  return own.reduce(
+    (last, part) => ((part.createdAt ?? '') > (last.createdAt ?? '') ? part : last),
+    own[0],
+  ).quantity;
 }
 
 /** True while the person has taken nothing in the current cycle of an open wird. */
