@@ -34,14 +34,16 @@
     [mobileOptions]="true"
   />
   @if (justPublished()) {
-    <a class="button button--outline share-page__home" routerLink="/">{{
-      'Revenir à l’accueil' | t
-    }}</a>
+    <a class="button button--outline share-page__home" routerLink="/"
+      ><app-icon name="home" [size]="22" />{{ 'Revenir à l’accueil' | t }}</a
+    >
   }
 } @else if (!loading()) {
   <h1>{{ 'Partager un wird' | t }}</h1>
   <app-empty-state
-    [title]="'Lien indisponible' | t"
+    icon="assets/icons/phosphor/share-network.svg"
+    actionIcon="home"
+    [title]="'Le lien n’est pas là' | t"
     [description]="'Retrouvez le wird depuis l’accueil pour le partager.' | t"
     [actionLabel]="'Retour à l’accueil' | t"
     actionLink="/"

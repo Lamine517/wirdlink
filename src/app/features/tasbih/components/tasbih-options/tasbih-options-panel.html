@@ -1,0 +1,76 @@
+<div class="models" role="group" [attr.aria-label]="'Choisir un tasbih' | t">
+  @for (model of models; track model.id) {
+    <button
+      type="button"
+      class="model"
+      [value]="model.id"
+      [attr.aria-pressed]="options.model() === model.id"
+      (click)="choose(model.id)"
+    >
+      <svg viewBox="0 0 96 72" aria-hidden="true">
+        @switch (model.id) {
+          @case ('beads') {
+            <path class="model__string" d="M0 30Q48 62 96 30" />
+            <g class="model__gold">
+              <circle cx="9" cy="35" r="8" />
+              <circle cx="27" cy="43" r="8" />
+            </g>
+            <g class="model__pale">
+              <circle cx="69" cy="43" r="8" />
+              <circle cx="87" cy="35" r="8" />
+            </g>
+          }
+          @case ('round') {
+            <circle class="model__body" cx="48" cy="36" r="29" />
+            <path class="model__done" d="M48 7A29 29 0 0 1 48 65" />
+            <circle class="model__gold" cx="48" cy="65" r="6" />
+          }
+          @case ('device') {
+            <path
+              class="model__body"
+              d="M48 2C71 2 79 12 77 27C75 38 74 70 48 70S21 38 19 27C17 12 25 2 48 2Z"
+            />
+            <rect class="model__glass" x="29" y="10" width="38" height="21" rx="3" />
+            <circle class="model__gold" cx="48" cy="49" r="11" />
+          }
+        }
+      </svg>
+      {{ model.name | t }}
+    </button>
+  }
+</div>
+<div class="switches">
+  <label class="switch-field"
+    ><app-icon [name]="options.sound() ? 'speaker' : 'speakerOff'" [size]="26" /><span>{{
+      'Son à la fin' | t
+    }}</span
+    ><input
+      type="checkbox"
+      role="switch"
+      [checked]="options.sound()"
+      (change)="changeSound($event)"
+  /></label>
+  @if (vibration.supported) {
+    <label class="switch-field"
+      ><app-icon name="vibrate" [size]="26" /><span>{{ 'Vibrer à la fin' | t }}</span
+      ><input
+        type="checkbox"
+        role="switch"
+        [checked]="counter.haptics().atGoal"
+        (change)="changeVibration('atGoal', $event)"
+    /></label>
+    <label class="switch-field"
+      ><app-icon name="tap" [size]="26" /><span>{{ 'Vibrer à chaque appui' | t }}</span
+      ><input
+        type="checkbox"
+        role="switch"
+        [checked]="counter.haptics().onTap"
+        (change)="changeVibration('onTap', $event)"
+    /></label>
+    @if (vibration.unavailable()) {
+      <p class="text-secondary">
+        {{ 'Ce téléphone ne vibre pas. Vous pouvez quand même compter.' | t }}
+      </p>
+    }
+  }
+</div>

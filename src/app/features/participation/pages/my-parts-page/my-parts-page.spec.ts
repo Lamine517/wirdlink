@@ -21,8 +21,8 @@ describe('My grouped parts', () => {
     const harness = await RouterTestingHarness.create('/mes-parts');
     const cards = harness.routeNativeElement!.querySelectorAll('article');
     expect(cards.length).toBe(2);
-    expect(cards[0].textContent).toContain('Pris');
-    expect(cards[1].textContent).toContain('Terminé');
+    expect(cards[0].textContent).toContain('À lire');
+    expect(cards[1].textContent).toContain('Fini');
     expect(cards[1].textContent).toContain('360');
     const search = harness.routeNativeElement!.querySelector<HTMLInputElement>('#parts-search')!;
     search.value = 'mamy';

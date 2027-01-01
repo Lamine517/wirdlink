@@ -139,6 +139,10 @@ try {
     );
   };
   const checkLayout = async (label) => {
+    // The page slides in: measure once it has settled.
+    await run(
+      "Promise.all((document.querySelector('.app-page-view')?.getAnimations()??[]).map(animation=>animation.finished.catch(()=>0))).then(()=>true)",
+    );
     for (const width of [320, 390, 1440]) {
       await viewport(width, 1000);
       assert.equal(
@@ -187,9 +191,12 @@ try {
   assert.equal(await run("document.querySelectorAll('app-wird-card').length"), 0);
   assert.equal(await run("!!document.querySelector('.demo-banner')"), false);
   await wait("document.querySelector('app-empty-state')?.textContent.includes('Créer un wird')");
+  // No wird, nothing to filter: the sheet width is measured on the free tasbih instead.
+  assert.equal(await run("!!document.querySelector('[aria-controls=filters]')"), false);
+  await navigate('/tasbih', 'app-free-tasbih-page');
   for (const width of [320, 390, 430, 600]) {
     await viewport(width);
-    await run("document.querySelector('[aria-controls=filters]').click();true");
+    await run("document.querySelector('app-free-tasbih-page .tasbih-options').click();true");
     await wait("!!document.querySelector('dialog[open]')");
     assert.equal(
       await run("document.querySelector('dialog[open]').getBoundingClientRect().width"),
@@ -206,6 +213,7 @@ try {
       width,
     );
   }
+  await navigate('/', 'app-home-page');
   await checkLayout('Empty home');
   await viewport(1440, 1000);
   assert.equal(
@@ -260,6 +268,11 @@ try {
   });
   await wait("!document.querySelector('.offline-status')");
   await navigate('/creer/contenu', '#draft-title');
+  await checkLayout('Creation folded');
+  await screenshot('creation');
+  const unfold = () =>
+    run("document.querySelectorAll('details').forEach(item=>{item.open=true});true");
+  await unfold();
   await enter('#draft-title', 'Notre wird de famille');
   await enter('#draft-target', '12000');
   await enter('#draft-description', 'Ensemble ce vendredi.');
@@ -284,33 +297,24 @@ try {
   await wait("document.querySelector('audio')?.paused===false");
   await run("document.querySelector('app-audio-player button').click();true");
   await wait("document.querySelector('audio')?.paused===true");
-  await submit();
-  await wait("document.querySelector('#draft-start')!==null");
+  await run("document.querySelectorAll('.dates__start button')[1].click();true");
+  await wait("!!document.querySelector('#draft-start')");
   await enter('#draft-start', '2099-05-01');
-  await checkLayout('Schedule');
-  await submit();
-  await wait("document.querySelector('h1')?.textContent==='Votre aperçu'");
-  await wait("document.querySelector('.preview-card__image')?.naturalHeight===600");
-  assert.ok(
-    await run(
-      "(()=>{const image=document.querySelector('.preview-card__image');return Math.abs(image.clientHeight/image.clientWidth-3)<0.02})()",
-    ),
-  );
-  assert.equal(await run("document.querySelectorAll('.preview-card__text').length"), 2);
-  await checkLayout('Preview');
+  await checkLayout('Creation with every option');
   await cdp('Page.reload');
-  await wait("document.querySelector('h1')?.textContent==='Votre aperçu'");
-  assert.equal(await run("document.querySelectorAll('.preview-card__text').length"), 2);
-  assert.equal(await run("!!document.querySelector('.preview-card__image')"), false);
+  await wait("document.querySelector('#draft-title')?.value==='Notre wird de famille'");
+  await unfold();
+  assert.equal(await run("document.querySelector('#draft-start').value"), '2099-05-01');
+  assert.ok(await run("document.querySelector('#draft-instructions').value.includes('Fatihi')"));
+  assert.equal(await run("!!document.querySelector('.draft-media__preview')"), false);
   assert.equal(await run("!!document.querySelector('audio')"), false);
   assert.ok(
-    await run(
-      "parseFloat(getComputedStyle(document.querySelector('.preview-publish')).minHeight) >= 56",
-    ),
+    await run("parseFloat(getComputedStyle(document.querySelector('.publish')).minHeight) >= 56"),
     'Primary button styles must load under the production CSP',
   );
-  await screenshot('preview-text');
-  await run("document.querySelector('.preview-publish').click();true");
+  await screenshot('creation-filled');
+  await wait("!document.querySelector('.publish').disabled");
+  await run("document.querySelector('.publish').click();true");
   await wait("document.querySelector('.auth-google')!==null");
   await checkLayout('Sign in');
   await wait('[...document.images].every(image=>image.complete&&image.naturalWidth>0)');
@@ -322,9 +326,7 @@ try {
   await run("document.querySelector('#auth-email-tab').click();true");
   await wait("!document.querySelector('.auth-google').disabled");
   await run("document.querySelector('.auth-google').click();true");
-  await wait(
-    "document.querySelector('app-request-state')?.textContent.includes('brouillon est conservé')",
-  );
+  await wait("document.querySelector('app-request-state')?.textContent.includes('wird est gardé')");
   assert.equal(await run("!!document.querySelector('#auth-code')"), false);
   await navigate('/acces/example', '#access-code');
   await checkLayout('Private access');
@@ -332,7 +334,7 @@ try {
   await enter('#access-code', '1234');
   await submit();
   await wait(
-    "document.querySelector('app-request-state')?.textContent.includes('Impossible d’ouvrir')",
+    "document.querySelector('app-request-state')?.textContent.includes('Ce wird ne s’ouvre pas')",
   );
   await navigate('/preferences', 'app-preferences-page');
   await checkLayout('Settings');

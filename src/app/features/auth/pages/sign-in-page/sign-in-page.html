@@ -36,7 +36,7 @@
       class="button button--outline"
       (click)="method.set('phone')"
     >
-      {{ 'Téléphone' | t }}
+      <app-icon name="phone" [size]="20" />{{ 'Téléphone' | t }}
     </button>
     <button
       type="button"
@@ -48,7 +48,7 @@
       class="button button--outline"
       (click)="method.set('email')"
     >
-      {{ 'Email' | t }}
+      <app-icon name="mail" [size]="20" />{{ 'Email' | t }}
     </button>
   </div>
   <div
@@ -61,12 +61,12 @@
         <div class="auth-form" role="status">
           <p>
             {{
-              'Consultez votre boîte mail et ouvrez le lien pour vous connecter. Pensez aussi aux courriers indésirables.'
+              'Ouvrez vos emails et touchez le lien reçu. Si vous ne le voyez pas, regardez dans les spams.'
                 | t
             }}
           </p>
           <button type="button" class="button button--outline" (click)="emailSent.set(false)">
-            {{ 'Changer d’adresse' | t }}
+            <app-icon name="edit" [size]="20" />{{ 'Changer d’adresse' | t }}
           </button>
         </div>
       } @else {
@@ -82,7 +82,7 @@
               [attr.aria-invalid]="emailAddress.touched && emailAddress.invalid"
             />
             @if (emailAddress.touched && emailAddress.invalid) {
-              <p class="field-error">{{ 'Saisissez une adresse email valide.' | t }}</p>
+              <p class="field-error">{{ 'Vérifiez votre adresse email.' | t }}</p>
             }
           </div>
           <button
@@ -90,7 +90,7 @@
             class="button button--primary"
             [disabled]="emailAddress.invalid || busy() || !network.online()"
           >
-            {{ 'Recevoir un lien de connexion' | t }}
+            <app-icon name="mail" [size]="22" />{{ 'Recevoir un lien de connexion' | t }}
           </button>
         </form>
       }
@@ -103,8 +103,7 @@
         <h2>{{ 'Connexion par téléphone' | t }}</h2>
         <p>
           {{
-            'Ce moyen n’est pas encore ouvert. Continuez avec Google ou un lien reçu par email.'
-              | t
+            'Ce moyen n’est pas encore ouvert. Continuez avec Google ou un lien reçu par email.' | t
           }}
         </p>
       </section>
@@ -112,10 +111,15 @@
   </div>
   @if (existingAccount()) {
     <p class="feedback feedback--error" role="alert">
-      {{ 'Ce compte existe déjà. Vos parts prises sans compte restent sur cet appareil.' | t }}
+      {{ 'Ce compte existe déjà. Les parts prises sans compte restent sur ce téléphone.' | t }}
     </p>
-    <button type="button" class="button button--primary" [disabled]="busy()" (click)="replaceGuest()">
-      {{ 'Ouvrir ce compte' | t }}
+    <button
+      type="button"
+      class="button button--primary"
+      [disabled]="busy()"
+      (click)="replaceGuest()"
+    >
+      <app-icon name="signIn" [size]="22" />{{ 'Ouvrir ce compte' | t }}
     </button>
   }
   <app-request-state

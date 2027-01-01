@@ -53,7 +53,7 @@ describe('Native wird sharing', () => {
     expect(fixture.nativeElement.querySelector('dialog').open).toBeTrue();
     const menuText = fixture.nativeElement.querySelector('.wird-menu').textContent;
     expect(menuText).toContain('Modifier');
-    expect(menuText).toContain('Dupliquer');
+    expect(menuText).toContain('Faire une copie');
     expect(menuText).toContain('Supprimer');
   });
 

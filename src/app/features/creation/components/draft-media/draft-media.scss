@@ -5,22 +5,7 @@
 }
 
 .draft-media__block {
-  @include mixins.stack(var(--space-8));
-}
-
-.draft-media__title {
-  @include mixins.flex-row(var(--space-8));
-  margin: 0;
-  font-size: var(--font-size-body);
-  color: var(--color-text-primary);
-
-  app-icon {
-    color: var(--color-primary);
-  }
-
-  .field-optional {
-    margin-inline-start: 0;
-  }
+  @include mixins.stack(var(--space-12));
 }
 
 .draft-media__choices {
@@ -58,13 +43,15 @@
 .draft-media__preview {
   display: block;
   width: 100%;
-  max-height: 16rem;
-  object-fit: cover;
+  height: auto;
   border-radius: var(--radius-medium);
 }
 
 .draft-media__remove {
   align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
   min-height: 48px;
   padding: 0;
   border: 0;

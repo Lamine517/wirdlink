@@ -6,7 +6,11 @@ const ICON_FILES = {
   edit: 'pencil-simple',
   trash: 'trash',
   signOut: 'sign-out',
+  signIn: 'sign-in',
+  mail: 'envelope-simple',
   home: 'house',
+  tasbih: 'tasbih',
+  vibrate: 'vibrate',
   hand: 'hand',
   plus: 'plus',
   users: 'users-three',
@@ -20,6 +24,7 @@ const ICON_FILES = {
   play: 'play',
   pause: 'pause',
   speaker: 'speaker-high',
+  speakerOff: 'speaker-slash',
   copy: 'copy',
   whatsapp: 'whatsapp-logo',
   facebook: 'facebook-logo',
@@ -52,6 +57,7 @@ const ICON_FILES = {
   ticket: 'ticket',
   shield: 'shield-check',
   grid: 'squares-four',
+  flag: 'flag',
 } as const;
 export type IconName = keyof typeof ICON_FILES;
 

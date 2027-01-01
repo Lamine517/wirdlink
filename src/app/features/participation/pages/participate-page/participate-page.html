@@ -30,9 +30,15 @@
     </p>
   }
   <section class="participation-summary" [attr.aria-label]="'Avancement du wird' | t">
-    <app-circular-progress
+    <div class="participation-summary__head">
+      <p>
+        <strong>{{ store.completed(wird.id) | number }}</strong>
+        {{ 'lus sur {target}' | t: { target: wird.target } }}
+      </p>
+      <span>{{ wird.recurrence | t }}</span>
+    </div>
+    <app-progress-bar
       [title]="wird.title"
-      [showTitle]="false"
       [completed]="store.completed(wird.id)"
       [target]="wird.target"
     />
@@ -40,7 +46,9 @@
       <div class="participation-summary__stats">
         <div class="participation-summary__stat">
           <span class="participation-summary__dot" aria-hidden="true"></span>
-          <strong>{{ store.available(wird.id) | number }}</strong><span>{{ 'à prendre' | t }}</span>
+          <strong>{{ store.available(wird.id) | number }}</strong><span>{{
+            'encore à lire' | t
+          }}</span>
         </div>
         @if (wird.target - store.completed(wird.id) - store.available(wird.id) > 0) {
           <div class="participation-summary__stat">
@@ -50,7 +58,7 @@
             ></span>
             <strong>{{
               wird.target - store.completed(wird.id) - store.available(wird.id) | number
-            }}</strong><span>{{ 'en cours' | t }}</span>
+            }}</strong><span>{{ 'déjà pris' | t }}</span>
           </div>
         }
       </div>
@@ -69,7 +77,7 @@
       }
       @if (wird.instructions?.trim()) {
         <div class="wird-instructions">
-          <h2>{{ 'Consignes' | t }}</h2>
+          <h2>{{ 'À lire avant de commencer' | t }}</h2>
           <p class="wird-text">{{ wird.instructions }}</p>
         </div>
       }
@@ -85,7 +93,7 @@
         [maximum]="store.available(wird.id)"
       />
       <label class="participation-form__label" for="name"
-        >{{ 'Mon nom' | t }}<span class="field-optional">{{ 'facultatif' | t }}</span></label
+        >{{ 'Mon nom' | t }}<span class="field-optional">{{ 'si vous voulez' | t }}</span></label
       ><input
         id="name"
         autocomplete="given-name"
@@ -95,7 +103,7 @@
         aria-describedby="name-hint"
       />
       <p id="name-hint" class="participation-form__hint">
-        {{ 'Visible avec votre part. Laissez vide pour rester anonyme.' | t }}
+        {{ 'Les autres verront ce nom. Vous pouvez ne rien écrire.' | t }}
       </p>
       <div class="participation-form__action" aria-live="polite">
         <button
@@ -115,6 +123,12 @@
     </form>
   } @else {
     <app-empty-state
+      [icon]="
+        store.completed(wird.id) >= wird.target
+          ? 'assets/icons/phosphor/check.svg'
+          : 'assets/icons/phosphor/hand.svg'
+      "
+      actionIcon="home"
       [title]="
         store.completed(wird.id) >= wird.target
           ? 'Objectif atteint !'
@@ -129,29 +143,40 @@
       actionLink="/"
     />
   }
+  @if (!wird.isOwner) {
+    <a class="report-link" [routerLink]="['/wird', wird.id, 'signaler']">
+      <app-icon name="flag" [size]="20" />{{ 'Signaler ce wird' | t }}
+    </a>
+  }
 } @else {
   <app-back-button />
-  <h1>{{ 'Wird introuvable' | t }}</h1>
-  <p>{{ 'Ce wird est indisponible. Retrouvez-le depuis son lien de partage.' | t }}</p>
+  <h1>{{ 'Ce wird n’est pas là' | t }}</h1>
+  <app-empty-state
+    icon="assets/icons/phosphor/magnifying-glass.svg"
+    actionIcon="home"
+    [title]="'Il a peut-être été supprimé' | t"
+    [description]="'Ouvrez le lien que vous avez reçu pour voir ce wird.' | t"
+    [actionLabel]="'Voir les autres wirds' | t"
+    actionLink="/"
+  />
 }
 
 <app-bottom-sheet
   #replaceDraftSheet
   panelId="replace-draft-from-wird"
-  [title]="'Remplacer le brouillon ?' | t"
+  [title]="'Effacer le wird commencé ?' | t"
 >
   <div class="form-stack">
     <p>
       {{
-        'Ce wird remplacera le texte, les consignes et le calendrier du brouillon actuel. Photo et voix devront être ajoutées à nouveau.'
-          | t
+        'Le wird que vous avez commencé sera effacé. Il faudra remettre la photo et la voix.' | t
       }}
     </p>
     <button type="button" class="button button--outline" (click)="replaceDraftSheet.close()">
-      {{ 'Garder le brouillon' | t }}
+      {{ 'Garder mon wird' | t }}
     </button>
     <button type="button" class="button button--primary" (click)="confirmDuplicate()">
-      <app-icon name="copy" [size]="22" />{{ 'Remplacer le brouillon' | t }}
+      <app-icon name="copy" [size]="22" />{{ 'Effacer et continuer' | t }}
     </button>
   </div>
 </app-bottom-sheet>
@@ -159,9 +184,7 @@
 <app-bottom-sheet #deleteSheet panelId="delete-wird" [title]="'Supprimer ce wird ?' | t">
   <div class="form-stack">
     <p>
-      {{
-        'Ce wird et toutes ses participations seront supprimés. Cette action est définitive.' | t
-      }}
+      {{ 'Le wird et toutes les parts seront effacés. On ne pourra pas les retrouver.' | t }}
     </p>
     <button
       type="button"

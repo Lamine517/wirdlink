@@ -13,6 +13,7 @@ import { Icon } from '../../../../shared/components/icon/icon';
   template: `<header>
       <div class="wird-header__toolbar">
         <app-back-button />
+        <span class="wird-header__title" dir="auto" aria-hidden="true">{{ title() }}</span>
         @if (canManage() || allowDuplicate()) {
           <button
             type="button"
@@ -67,7 +68,7 @@ import { Icon } from '../../../../shared/components/icon/icon';
             class="button button--outline"
             (click)="menu.close(); duplicateRequested.emit()"
           >
-            <app-icon name="copy" />{{ 'Dupliquer' | t }}
+            <app-icon name="copy" />{{ 'Faire une copie' | t }}
           </button>
         }
         @if (canManage()) {
@@ -86,8 +87,10 @@ import { Icon } from '../../../../shared/components/icon/icon';
       display: grid;
       gap: 12px;
     }
-    :host {
-      display: block;
+    /* The toolbar sticks along the whole page, not only along this header. */
+    :host,
+    header {
+      display: contents;
     }
     .wird-header__toolbar {
       display: flex;
@@ -95,6 +98,17 @@ import { Icon } from '../../../../shared/components/icon/icon';
       justify-content: space-between;
       gap: 12px;
       min-height: 48px;
+    }
+    /* Takes the place of « Retour » once the real title has scrolled away. */
+    .wird-header__title {
+      display: none;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      font-size: 1.125rem;
+      font-weight: 800;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     h1 {
       text-align: center;

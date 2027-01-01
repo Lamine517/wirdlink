@@ -14,7 +14,7 @@ import {
 import { I18nService } from '../../../../core/services/i18n';
 import { relativeTime } from '../../../../core/relative-time';
 import { DecimalPipe } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { PassService } from '../../../../core/pass/pass-service';
 import { Part, WirdStore } from '../../../../core/wird-store';
@@ -33,7 +33,6 @@ import type { WirdStats as WirdStatsData } from '../../../../core/services/wird-
     RequestState,
     BackButton,
     WirdHeader,
-    RouterLink,
     DecimalPipe,
     WirdTabs,
     Icon,
@@ -88,7 +87,8 @@ export class ParticipantsPage {
           if (active) this.remoteParts.set(parts);
         })
         .catch(() => {
-          if (active) this.error.set('Impossible de charger les participations.');
+          if (active)
+            this.error.set('Les participants ne s’affichent pas. Vérifiez Internet et réessayez.');
         })
         .finally(() => {
           if (active) this.loading.set(false);
@@ -118,8 +118,6 @@ export class ParticipantsPage {
 
   protected since(iso: string | undefined): string {
     if (!iso) return '';
-    return (
-      relativeTime(iso, this.now(), this.i18n.locale()) ?? this.i18n.translate('à l’instant')
-    );
+    return relativeTime(iso, this.now(), this.i18n.locale()) ?? this.i18n.translate('à l’instant');
   }
 }

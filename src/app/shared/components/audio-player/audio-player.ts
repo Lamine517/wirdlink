@@ -58,10 +58,11 @@ export class AudioPlayer {
       return;
     }
     this.playback.claim(audio);
+    if (audio.error) audio.load();
     try {
       await audio.play();
     } catch {
-      this.error.set('Lecture indisponible. Réessayez.');
+      this.error.set('On ne peut pas écouter pour le moment. Réessayez.');
       this.playing.set(false);
     }
   }
@@ -72,8 +73,9 @@ export class AudioPlayer {
     this.elapsed.set(audio.currentTime);
     this.duration.set(audio.duration);
   }
+  /** The voice loads in advance: nobody is warned before having asked to listen. */
   protected reportError(): void {
+    if (this.playing()) this.error.set('On ne peut pas écouter pour le moment. Réessayez.');
     this.playing.set(false);
-    this.error.set('Ce fichier audio ne peut pas être lu.');
   }
 }

@@ -149,7 +149,7 @@ export class AdminTemplates {
       this.fill(this.config.templates());
       this.message.set('Modèles enregistrés.');
     } catch {
-      this.error.set('Les modèles n’ont pas pu être enregistrés. Réessayez.');
+      this.error.set('Les modèles ne sont pas enregistrés. Réessayez.');
     } finally {
       this.busy.set(false);
     }

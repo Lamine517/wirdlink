@@ -26,19 +26,21 @@ describe('Creation flow', () => {
   });
   afterEach(() => localStorage.removeItem('wirdlink.creation.v1'));
 
+  function chooseDay(harness: RouterTestingHarness, question: string): void {
+    harness
+      .routeNativeElement!.querySelectorAll<HTMLButtonElement>(question + ' button')[1]
+      .click();
+    harness.detectChanges();
+  }
+
   function setValue(harness: RouterTestingHarness, selector: string, value: string): void {
     const input = harness.routeNativeElement!.querySelector<HTMLInputElement>(selector)!;
     input.value = value;
     input.dispatchEvent(new Event('input', { bubbles: true }));
     harness.detectChanges();
   }
-  async function submit(harness: RouterTestingHarness): Promise<void> {
-    harness
-      .routeNativeElement!.querySelector('form')!
-      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    await harness.fixture.whenStable();
-    harness.detectChanges();
-  }
+  const publish = (harness: RouterTestingHarness) =>
+    harness.routeNativeElement!.querySelector<HTMLButtonElement>('.publish')!;
 
   it('offers the custom template first without pre-filling its title or target', async () => {
     const harness = await RouterTestingHarness.create('/creer');
@@ -49,10 +51,7 @@ describe('Creation flow', () => {
     harness.detectChanges();
     expect(TestBed.inject(CreationDraftStore).draft().title).toBe('');
     expect(TestBed.inject(CreationDraftStore).draft().target).toBeNull();
-    expect(
-      harness.routeNativeElement!.querySelector<HTMLButtonElement>('button[type="submit"]')!
-        .disabled,
-    ).toBeTrue();
+    expect(publish(harness).disabled).toBeTrue();
   });
 
   it('offers the templates set in the back office', async () => {
@@ -87,50 +86,81 @@ describe('Creation flow', () => {
     );
   });
 
-  it('takes a template through content, dates and private preview without publishing', async () => {
+  it('makes a template ready to publish on a single page', async () => {
     const harness = await RouterTestingHarness.create('/creer');
     templateButton(harness, 'Salat ala Nabi').click();
     await harness.fixture.whenStable();
     harness.detectChanges();
-    expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('Mon wird');
+    const page = harness.routeNativeElement!;
+    expect(page.querySelector('h1')?.textContent).toBe('Mon wird');
+    expect(publish(harness).disabled).toBeFalse();
+    expect(page.querySelectorAll('details[open]').length).toBe(0);
+    expect(page.textContent).toContain('Dès aujourd’hui');
+    expect(page.textContent).toContain('Tout le monde');
+  });
+
+  it('keeps every change in the draft and shows the chosen access while folded', async () => {
+    const harness = await RouterTestingHarness.create('/creer');
+    templateButton(harness, 'Salat ala Nabi').click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
     setValue(harness, '#draft-title', 'Notre wird');
     setValue(harness, '#draft-target', '500');
-    await submit(harness);
-    expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('Quand ?');
+    chooseDay(harness, '.dates__start');
     setValue(harness, '#draft-start', '2099-05-01');
-    const privateChoice = [
-      ...harness.routeNativeElement!.querySelectorAll<HTMLLabelElement>('.option-choice'),
-    ].find((label) => label.textContent?.includes('Avec un code'))!;
-    privateChoice.querySelector('input')!.click();
+    const page = harness.routeNativeElement!;
+    const rhythms = [...page.querySelectorAll<HTMLElement>('.recurrence-options label')];
+    expect(rhythms.map((label) => label.textContent?.trim())).toEqual([
+      'Une fois',
+      'Tous les jours',
+      'Chaque vendredi',
+    ]);
+    rhythms[2].click();
+    [...page.querySelectorAll<HTMLLabelElement>('.option-choice')]
+      .find((label) => label.textContent?.includes('Avec un code'))!
+      .querySelector('input')!
+      .click();
     harness.detectChanges();
-    await submit(harness);
-    expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('Votre aperçu');
-    expect(harness.routeNativeElement!.querySelector('article')?.textContent).toContain(
+    const values = [...page.querySelectorAll('.option__value')].map((item) => item.textContent);
+    expect(values).toContain('Avec un code');
+    expect(values.some((value) => value?.startsWith('À partir du'))).toBeTrue();
+    const draft = TestBed.inject(CreationDraftStore).draft();
+    expect([draft.title, draft.target, draft.startDate, draft.visibility]).toEqual([
       'Notre wird',
-    );
-    expect(harness.routeNativeElement!.querySelector('article')?.textContent).toContain(
-      'Avec un code',
-    );
-    expect(
-      harness.routeNativeElement!.querySelector<HTMLButtonElement>('.preview-publish')?.disabled,
-    ).toBeFalse();
-    expect(TestBed.inject(CreationDraftStore).draft().target).toBe(500);
+      500,
+      '2099-05-01',
+      'private',
+    ]);
     await harness.navigateByUrl('/creer');
     expect(harness.routeNativeElement!.querySelector('.draft-resume')?.textContent).toContain(
       'Notre wird',
     );
   });
 
-  it('disables invalid objectives and prevents direct access to incomplete preview', async () => {
+  it('moves a start date already passed to today in one tap', async () => {
+    const draft = TestBed.inject(CreationDraftStore);
+    draft.updateContent({ title: 'Ancien', target: 10, description: '' });
+    draft.updateSchedule({ ...draft.draft(), startDate: '2020-01-01', endDate: '2020-01-02' });
+    const harness = await RouterTestingHarness.create('/creer/contenu');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(publish(harness).disabled).toBeTrue();
+    [...harness.routeNativeElement!.querySelectorAll('button')]
+      .find((button) => button.textContent?.includes('Commencer aujourd’hui'))!
+      .click();
+    harness.detectChanges();
+    expect(draft.scheduleValid()).toBeTrue();
+    expect(draft.draft().endDate).toBe('');
+    expect(publish(harness).disabled).toBeFalse();
+  });
+
+  it('disables invalid objectives and sends the former steps to the single page', async () => {
     const harness = await RouterTestingHarness.create('/creer/apercu');
     expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('Mon wird');
     setValue(harness, '#draft-title', 'Wird');
     for (const target of ['0', '-1', '1.5']) {
       setValue(harness, '#draft-target', target);
-      expect(
-        harness.routeNativeElement!.querySelector<HTMLButtonElement>('button[type="submit"]')!
-          .disabled,
-      ).toBeTrue();
+      expect(publish(harness).disabled).toBeTrue();
     }
     await harness.navigateByUrl('/creer/calendrier');
     expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('Mon wird');
@@ -141,52 +171,14 @@ describe('Creation flow', () => {
     templateButton(harness, 'Salat ala Nabi').click();
     await harness.fixture.whenStable();
     harness.detectChanges();
-    await submit(harness);
+    expect(harness.routeNativeElement!.querySelector('#draft-start')).toBeNull();
+    chooseDay(harness, '.dates__start');
+    chooseDay(harness, '.dates__end');
     setValue(harness, '#draft-start', '2099-05-02');
     setValue(harness, '#draft-end', '2099-05-01');
-    expect(
-      harness.routeNativeElement!.querySelector<HTMLButtonElement>('button[type="submit"]')!
-        .disabled,
-    ).toBeTrue();
+    expect(publish(harness).disabled).toBeTrue();
     setValue(harness, '#draft-end', '2099-05-03');
-    expect(
-      harness.routeNativeElement!.querySelector<HTMLButtonElement>('button[type="submit"]')!
-        .disabled,
-    ).toBeFalse();
-  });
-});
-
-describe('Optional creation content in preview', () => {
-  beforeEach(() => TestBed.configureTestingModule({ providers: [WIRD_TEST_PROVIDER] }));
-  beforeEach(() => {
-    localStorage.removeItem('wirdlink.creation.v1');
-    TestBed.configureTestingModule({
-      providers: [...appConfig.providers, { provide: FRONTEND_GATEWAY, useValue: gatewayStub() }],
-    });
-  });
-  afterEach(() => localStorage.removeItem('wirdlink.creation.v1'));
-  it('shows description and opening instructions separately without changing the goal', async () => {
-    const draft = TestBed.inject(CreationDraftStore);
-    draft.updateContent({
-      title: 'Wird de famille',
-      description: 'Ensemble ce vendredi',
-      instructions: 'Fatiha ×1\nSalatoul Fatihi ×7\nAstaghfiroullah ×100',
-      target: 12000,
-    });
-    const harness = await RouterTestingHarness.create('/creer/apercu');
-    const text = harness.routeNativeElement!.querySelector('article')!.textContent!;
-    expect(text).toContain('Description');
-    expect(text).toContain('Consignes');
-    expect(text).toContain('Astaghfiroullah ×100');
-    expect(text.replace(/\s/g, '')).toContain('12000lecturesàpartager');
-    draft.updateContent({
-      title: 'Wird de famille',
-      description: '',
-      instructions: '',
-      target: 12000,
-    });
-    harness.detectChanges();
-    expect(harness.routeNativeElement!.querySelectorAll('.preview-card__text').length).toBe(0);
+    expect(publish(harness).disabled).toBeFalse();
   });
 });
 

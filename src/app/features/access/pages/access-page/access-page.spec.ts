@@ -63,7 +63,7 @@ describe('Private access frontend', () => {
     setCode(harness, '1234');
     await submit(harness);
     expect(TestBed.inject(WirdAccess).canRead('private-example')).toBeFalse();
-    expect(harness.routeNativeElement!.textContent).toContain('Ce code est incorrect');
+    expect(harness.routeNativeElement!.textContent).toContain('Ce code n’est pas bon');
     gateway.unlock.and.resolveTo({
       id: 'private-example',
       title: 'Hidden title',

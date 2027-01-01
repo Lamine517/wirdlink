@@ -46,6 +46,10 @@
   }
 }
 
+.part-row .button {
+  margin-top: var(--space-4);
+}
+
 .part-row__amount strong {
   font-size: 1.25rem;
   color: var(--color-primary);
@@ -72,6 +76,8 @@
 }
 
 .part-row__finish {
+  min-height: 48px;
+  text-decoration: none;
   @include mixins.flex-row(var(--space-8), center);
   border: 0;
   background: transparent;

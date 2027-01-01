@@ -44,11 +44,11 @@ export class DeviceInstall {
       const choice = (await prompt.prompt()) ?? (await prompt.userChoice);
       this.message.set(
         !choice || choice.outcome === 'accepted'
-          ? 'Installation demandée au navigateur.'
+          ? 'Votre téléphone ajoute WirdLink.'
           : 'Vous pourrez l’ajouter plus tard.',
       );
     } catch {
-      this.message.set('Ajout indisponible. Utilisez le menu de votre navigateur.');
+      this.message.set('WirdLink n’est pas ajouté. Réessayez plus tard.');
     } finally {
       this.deferred.set(null);
       this.busy.set(false);

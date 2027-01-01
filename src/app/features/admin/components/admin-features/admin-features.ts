@@ -11,7 +11,7 @@ import { AdminApi } from '../../data-access/admin-api';
     <section class="surface-card">
       <h2>Fonctionnalités</h2>
       <label class="switch-field"
-        ><span>Compteur tasbih dans Mes parts</span
+        ><span>Tasbih : onglet et compteur des parts</span
         ><input type="checkbox" role="switch" formControlName="tasbih"
       /></label>
       <label class="switch-field"
@@ -66,7 +66,7 @@ export class AdminFeatures {
       await this.config.load(true);
       this.message.set('Fonctionnalités enregistrées.');
     } catch {
-      this.error.set('Les réglages n’ont pas pu être enregistrés. Réessayez.');
+      this.error.set('Les réglages ne sont pas enregistrés. Réessayez.');
     } finally {
       this.busy.set(false);
     }

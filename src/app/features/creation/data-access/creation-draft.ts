@@ -140,7 +140,7 @@ export class CreationDraftStore {
         this.state.set({ ...emptyDraft(), ...parsed });
       }
     } catch {
-      this.warning.set('Le brouillon n’a pas pu être restauré. Vous pouvez en créer un nouveau.');
+      this.warning.set('Votre wird commencé est perdu. Vous pouvez en faire un nouveau.');
     }
   }
 
@@ -166,9 +166,7 @@ export class CreationDraftStore {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(this.draft()));
       } catch {
-        this.warning.set(
-          'Suppression locale indisponible. Le brouillon peut réapparaître au prochain démarrage.',
-        );
+        this.warning.set('Ce wird n’est pas bien effacé. Il peut revenir plus tard.');
       }
     }
   }
@@ -188,8 +186,8 @@ export class CreationDraftStore {
     if (!validType || file.size === 0 || file.size > 10 * 1024 * 1024) {
       this.mediaError.set(
         kind === 'image'
-          ? 'Choisissez une photo JPEG, PNG ou WebP de 10 Mo maximum.'
-          : 'Choisissez un audio MP3, M4A, WAV, OGG ou WebM de 10 Mo maximum.',
+          ? 'Cette photo ne marche pas ou elle est trop lourde. Choisissez-en une autre.'
+          : 'Ce son ne marche pas ou il est trop lourd. Choisissez-en un autre.',
       );
       return false;
     }
@@ -212,7 +210,7 @@ export class CreationDraftStore {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.draft()));
     } catch {
-      this.warning.set('La sauvegarde locale est indisponible. Gardez cette page ouverte.');
+      this.warning.set('Ce téléphone ne garde pas votre texte. Ne fermez pas cette page.');
     }
   }
 }

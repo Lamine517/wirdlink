@@ -36,7 +36,7 @@ describe('Device preferences frontend', () => {
     });
     const harness = await RouterTestingHarness.create('/preferences');
     expect(harness.routeNativeElement!.textContent).toContain(
-      'La veille d’un nouveau cycle, une notification rappelle que l’objectif recommence.',
+      'La veille, WirdLink vous dit quel wird recommence',
     );
     expect(gateway.setReminders).not.toHaveBeenCalled();
     expect(harness.routeNativeElement!.querySelector('a[href="/aide"]')).not.toBeNull();
@@ -55,7 +55,7 @@ describe('Device preferences frontend', () => {
     const link = banner?.querySelector('a');
     expect(link?.classList.contains('button--accent')).toBeTrue();
     expect(link?.getAttribute('href')).toBe('/connexion');
-    expect(link?.textContent).toContain('Continuer pour publier');
+    expect(link?.textContent).toContain('Se connecter');
     link?.click();
     expect(sessionStorage.getItem('wirdlink.auth.return')).toBe('/preferences');
 

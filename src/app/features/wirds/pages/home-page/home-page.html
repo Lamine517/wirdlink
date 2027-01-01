@@ -26,20 +26,27 @@
     /></a>
   </div>
 </header>
-<app-install-app />
-<h1>{{ 'Mes wirds' | t }}</h1>
+@if (resume(); as resume) {
+  <app-resume-part [part]="resume.part" [title]="resume.title" [count]="resume.count" />
+} @else if (daily(); as daily) {
+  <app-daily-wird [wird]="daily.wird" [usual]="daily.usual" />
+}
+<h1>{{ 'Les wirds' | t }}</h1>
 @if (announcement(); as message) {
   <p class="feedback home-announcement" role="status">{{ message }}</p>
 }
-<app-wird-filters
-  [(visibility)]="visibility"
-  [resultCount]="visibleWirds().length"
-  [(recurrence)]="recurrence"
-/>
+@if (store.wirds().length) {
+  <app-wird-filters
+    [(visibility)]="visibility"
+    [resultCount]="visibleWirds().length"
+    [(recurrence)]="recurrence"
+  />
+}
 <app-request-state
   [skeleton]="true"
   [loading]="store.loading() && store.wirds().length === 0"
   [error]="store.error()"
+  [blank]="store.wirds().length === 0"
   [retryLabel]="'Réessayer' | t"
   (retry)="store.refresh()"
 />
@@ -49,7 +56,7 @@
       [wird]="wird"
       [available]="store.available(wird.id)"
       [completed]="store.completed(wird.id)"
-      [today]="today"
+      [today]="today()"
     />
   }
   @if (followedWirds().length && otherWirds().length) {
@@ -60,12 +67,14 @@
       [wird]="wird"
       [available]="store.available(wird.id)"
       [completed]="store.completed(wird.id)"
-      [today]="today"
+      [today]="today()"
     />
   }
   @if (!visibleWirds().length) {
     @if (!store.loading() && !store.error() && store.wirds().length === 0) {
       <app-empty-state
+        icon="assets/icons/phosphor/book-open.svg"
+        actionIcon="plus"
         [title]="'Aucun wird pour le moment' | t"
         [description]="'Créez votre premier wird pour commencer.' | t"
         [actionLabel]="'Créer un wird' | t"
@@ -73,6 +82,8 @@
       />
     } @else if (!store.loading() && !store.error() && filtered()) {
       <app-empty-state
+        icon="assets/icons/phosphor/funnel-simple.svg"
+        actionIcon="close"
         [title]="'Aucun wird ici' | t"
         [description]="'Essayez d’autres filtres pour retrouver un wird.' | t"
         [actionLabel]="'Effacer les filtres' | t"
@@ -80,6 +91,8 @@
       />
     } @else if (!store.loading() && !store.error()) {
       <app-empty-state
+        icon="assets/icons/phosphor/calendar.svg"
+        actionIcon="plus"
         [title]="'Aucun wird en cours' | t"
         [description]="
           (finishedWirds().length
@@ -120,10 +133,13 @@
             [wird]="wird"
             [available]="store.available(wird.id)"
             [completed]="store.completed(wird.id)"
-            [today]="today"
+            [today]="today()"
           />
         }
       </div>
     }
   </section>
+}
+@if (!store.loading() || store.wirds().length) {
+  <app-install-app />
 }

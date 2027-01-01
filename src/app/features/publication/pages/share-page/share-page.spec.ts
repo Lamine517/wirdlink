@@ -34,8 +34,8 @@ describe('Publication and mobile sharing screens', () => {
     const auth = TestBed.inject(AuthFlow);
     await auth.requestCode('771234567');
     await auth.verifyCode('123456');
-    const harness = await RouterTestingHarness.create('/creer/apercu');
-    harness.routeNativeElement!.querySelector<HTMLButtonElement>('.preview-publish')!.click();
+    const harness = await RouterTestingHarness.create('/creer/contenu');
+    harness.routeNativeElement!.querySelector<HTMLButtonElement>('.publish')!.click();
     await harness.fixture.whenStable();
     harness.detectChanges();
     expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('C’est fait !');
@@ -101,7 +101,7 @@ describe('Publication and mobile sharing screens', () => {
   it('does not invent a successful publication when the confirmation page is opened directly', async () => {
     TestBed.configureTestingModule({ providers: appConfig.providers });
     const harness = await RouterTestingHarness.create('/partage');
-    expect(harness.routeNativeElement!.textContent).toContain('Lien indisponible');
+    expect(harness.routeNativeElement!.textContent).toContain('Le lien n’est pas là');
     expect(harness.routeNativeElement!.textContent).not.toContain('C’est fait');
   });
 });

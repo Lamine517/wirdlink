@@ -15,6 +15,7 @@ import { BackButton } from '../../../../shared/components/back-button/back-butto
 import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-sheet';
 import { RequestState } from '../../../../shared/components/request-state/request-state';
 import { UserAvatar } from '../../../../shared/components/user-avatar/user-avatar';
+import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { WirdStore } from '../../../../core/wird-store';
 import { PassService } from '../../../../core/pass/pass-service';
@@ -25,6 +26,7 @@ import { CreatorStats } from '../../components/creator-stats/creator-stats';
 @Component({
   selector: 'app-profile-page',
   imports: [
+    EmptyState,
     Translate,
     RouterLink,
     BackButton,
@@ -96,7 +98,7 @@ export class ProfilePage {
       await this.auth.signOut();
       this.message.set('Vous êtes déconnecté.');
     } catch {
-      this.error.set('Impossible de vous déconnecter. Réessayez.');
+      this.error.set('Vous êtes encore connecté. Réessayez.');
     } finally {
       this.busy.set(false);
     }
@@ -112,7 +114,7 @@ export class ProfilePage {
       sheet.close();
       this.message.set('Votre compte a été supprimé.');
     } catch {
-      this.deletionError.set('La suppression n’est pas terminée. Réessayez pour la finaliser.');
+      this.deletionError.set('Tout n’est pas encore effacé. Réessayez.');
     } finally {
       this.deleting.set(false);
     }

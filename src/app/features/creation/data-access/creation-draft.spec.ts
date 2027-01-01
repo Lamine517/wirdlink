@@ -42,7 +42,7 @@ describe('Creation draft', () => {
     expect(store.warning()).not.toBe('');
     spyOn(localStorage, 'setItem').and.throwError('Storage unavailable');
     store.chooseTemplate(CUSTOM_TEMPLATE);
-    expect(store.warning()).toContain('indisponible');
+    expect(store.warning()).toContain('ne garde pas votre texte');
   });
 
   it('checks content, real calendar dates and date ordering', () => {

@@ -86,7 +86,7 @@ describe('Profile and account actions', () => {
       .click();
     await harness.fixture.whenStable();
     harness.detectChanges();
-    expect(harness.routeNativeElement!.textContent).toContain('La suppression n’est pas terminée');
+    expect(harness.routeNativeElement!.textContent).toContain('Tout n’est pas encore effacé');
     expect(TestBed.inject(AuthFlow).session()).not.toBeNull();
     expect(draft.hasDraft()).toBeTrue();
     gateway.deleteAccount.and.resolveTo();

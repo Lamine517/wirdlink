@@ -87,6 +87,10 @@
 }
 
 .draft-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
   min-height: 48px;
   border: 0;
   padding: 8px;

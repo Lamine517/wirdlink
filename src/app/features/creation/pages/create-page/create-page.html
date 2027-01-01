@@ -4,15 +4,17 @@
 }
 @if (store.hasDraft()) {
   <section class="surface-card draft-resume">
-    <h2>{{ 'Votre brouillon' | t }}</h2>
+    <h2>{{ 'Votre wird commencé' | t }}</h2>
     <p>{{ store.draft().title || ('Mon wird' | t) }}</p>
-    <a class="button button--primary" routerLink="/creer/contenu">{{ 'Reprendre' | t }}</a>
+    <a class="button button--primary" routerLink="/creer/contenu"
+      ><app-icon name="edit" [size]="22" />{{ 'Reprendre' | t }}</a
+    >
     <button type="button" class="draft-delete" (click)="deleteSheet.open()">
-      {{ 'Supprimer le brouillon' | t }}
+      <app-icon name="trash" [size]="20" />{{ 'Effacer ce wird' | t }}
     </button>
   </section>
 }
-<p class="text-secondary">{{ 'Choisissez un modèle, puis adaptez-le.' | t }}</p>
+<p class="text-secondary">{{ 'Choisissez un wird. Vous pourrez le changer.' | t }}</p>
 <div class="template-list">
   @for (template of templates(); track template.id) {
     <button
@@ -56,21 +58,23 @@
   }
 </div>
 @if (store.hasDraft()) {
-  <p class="text-secondary">{{ 'Choisir un modèle remplace le brouillon actuel.' | t }}</p>
+  <p class="text-secondary">
+    {{ 'Si vous choisissez un autre wird, celui que vous avez commencé sera effacé.' | t }}
+  </p>
 }
 
-<app-bottom-sheet #deleteSheet panelId="delete-draft" [title]="'Supprimer le brouillon ?' | t">
+<app-bottom-sheet #deleteSheet panelId="delete-draft" [title]="'Effacer ce wird ?' | t">
   <div class="draft-delete-confirmation">
-    <p>{{ 'Le texte, la photo et la voix de ce brouillon seront retirés de cet appareil.' | t }}</p>
+    <p>{{ 'Le texte, la photo et la voix seront effacés de ce téléphone.' | t }}</p>
     <button type="button" class="button button--outline" (click)="deleteSheet.close()">
-      {{ 'Garder le brouillon' | t }}
+      {{ 'Garder mon wird' | t }}
     </button>
     <button
       type="button"
       class="button button--danger"
       (click)="store.discard(); deleteSheet.close()"
     >
-      {{ 'Supprimer' | t }}
+      <app-icon name="trash" [size]="22" />{{ 'Supprimer' | t }}
     </button>
   </div>
 </app-bottom-sheet>
@@ -78,20 +82,17 @@
 <app-bottom-sheet
   #replacementSheet
   panelId="replace-draft"
-  [title]="'Remplacer le brouillon ?' | t"
+  [title]="'Effacer le wird commencé ?' | t"
 >
   <div class="draft-delete-confirmation">
     <p>
-      {{
-        'Le modèle choisi remplacera le texte, les consignes et les fichiers du brouillon actuel.'
-          | t
-      }}
+      {{ 'Le wird que vous avez commencé sera effacé, avec sa photo et sa voix.' | t }}
     </p>
     <button type="button" class="button button--outline" (click)="replacementSheet.close()">
-      {{ 'Garder le brouillon' | t }}
+      {{ 'Garder mon wird' | t }}
     </button>
     <button type="button" class="button button--primary" (click)="replaceDraft()">
-      {{ 'Utiliser ce modèle' | t }}
+      <app-icon name="check" [size]="22" />{{ 'Choisir ce wird' | t }}
     </button>
   </div>
 </app-bottom-sheet>

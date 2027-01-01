@@ -1,0 +1,30 @@
+@use '../../../../../styles/mixins';
+
+:host {
+  @include mixins.stack(var(--space-12));
+
+  // Always within reach, above the menu.
+  @media (min-height: 600px) {
+    position: sticky;
+    bottom: calc(var(--space-16) * -1);
+    z-index: 1;
+    margin-inline: calc(var(--space-16) * -1);
+    padding: var(--space-12) var(--space-16);
+    border-top: 1px solid var(--color-bg-muted);
+    background: var(--color-bg-app);
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.publish {
+  width: 100%;
+}
+
+.publish__limit {
+  display: grid;
+  gap: var(--space-12);
+  border-inline-start: 4px solid var(--color-accent);
+}

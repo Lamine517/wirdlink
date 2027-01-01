@@ -26,7 +26,7 @@ describe('Share actions', () => {
     buttons.find((button) => button.textContent?.includes('Copier le lien'))!.click();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Sélectionnez le lien');
+    expect(fixture.nativeElement.textContent).toContain('Le lien n’est pas copié');
     expect(fixture.nativeElement.querySelector('input').value).toBe(
       'https://wird.example/wird/test',
     );

@@ -41,7 +41,7 @@ describe('Automatic and explicit appearance', () => {
     spyOn(localStorage, 'setItem').and.throwError('Blocked');
     appearance.setPreference('light');
     expect(document.documentElement.dataset['theme']).toBe('light');
-    expect(appearance.warning()).toContain('cette session');
+    expect(appearance.warning()).toContain('ne garde pas ce choix');
     TestBed.resetTestingModule();
     expect(remove).toHaveBeenCalledWith('change', jasmine.any(Function));
   });

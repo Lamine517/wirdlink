@@ -1,5 +1,12 @@
 import { Translate } from '../../pipes/translate';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { CycleReminders } from '../../../core/services/cycle-reminders';
 import { WirdStore } from '../../../core/wird-store';
 import { dakarToday, dueReminderTitles } from '../../../core/wird-cycle';
@@ -72,7 +79,8 @@ export class CycleReminder {
     ),
   );
   protected readonly visible = computed(
-    () => this.titles().length > 0 && this.dismissedOn() !== dakarToday(),
+    () =>
+      this.reminders.enabled() && this.titles().length > 0 && this.dismissedOn() !== dakarToday(),
   );
 
   constructor() {

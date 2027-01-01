@@ -1,0 +1,152 @@
+:host {
+  --tasbih-body: #026780;
+  --tasbih-gold: #fbc55d;
+  --tasbih-gold-dark: #b57d12;
+  --tasbih-ink: #10201a;
+  display: block;
+}
+
+.counter {
+  display: block;
+  width: 100%;
+  padding: var(--space-8) 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-large);
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  &:disabled {
+    opacity: 1;
+    cursor: default;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-height: min(19rem, 42dvh);
+  }
+}
+
+text {
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+.counter__number {
+  fill: var(--color-primary);
+  font-size: 84px;
+  font-variant-numeric: tabular-nums;
+
+  &--gold {
+    fill: var(--tasbih-gold);
+  }
+
+  &--long {
+    font-size: 54px;
+  }
+}
+
+.counter__foot {
+  fill: var(--color-text-primary);
+  font-size: 22px;
+
+  &--light {
+    fill: #fff;
+  }
+}
+
+.counter__string {
+  fill: none;
+  stroke: var(--tasbih-gold-dark);
+  stroke-width: 2.5;
+}
+
+/* Still to say: pale. Said: gold. */
+.counter__bead {
+  fill: var(--color-bg-muted);
+  stroke: var(--color-progress-empty);
+  stroke-width: 2;
+
+  &--said {
+    fill: url('#tasbih-bead');
+    stroke: var(--tasbih-gold-dark);
+    stroke-width: 1;
+  }
+
+  &--hidden {
+    opacity: 0;
+  }
+}
+
+.counter__body {
+  fill: var(--tasbih-body);
+
+  &--edged {
+    stroke: var(--tasbih-gold);
+    stroke-width: 1.4;
+  }
+}
+
+.counter__track,
+.counter__done {
+  fill: none;
+  stroke: var(--color-progress-empty);
+  stroke-width: 9;
+}
+
+.counter__done {
+  stroke: var(--tasbih-gold);
+}
+
+.counter__runner,
+.counter__knob {
+  fill: var(--tasbih-gold);
+  stroke: var(--tasbih-gold-dark);
+  stroke-width: 2;
+}
+
+.counter__glass {
+  fill: #d3dfda;
+  stroke: #08222a;
+  stroke-width: 2.4;
+}
+
+.counter__lit,
+.counter__unlit {
+  fill: var(--tasbih-ink);
+}
+
+.counter__unlit {
+  opacity: 0.08;
+}
+
+.counter__screen {
+  fill: var(--tasbih-ink);
+  font-size: 7px;
+}
+
+.counter__knob {
+  stroke: #08222a;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .counter__bead:not(.counter__bead--still) {
+    transition: transform 200ms ease-out;
+  }
+
+  .counter:not(:disabled):active .counter__knob {
+    transform: scale(0.93);
+  }
+
+  .counter[data-model='round']:not(:disabled):active svg {
+    transform: scale(0.98);
+  }
+}

@@ -46,7 +46,7 @@ export class SignInPage {
 
   protected returnFallback(): string {
     const stored = sessionStorage.getItem('wirdlink.auth.return');
-    return stored === '/' || stored === '/preferences' ? stored : '/creer/apercu';
+    return stored === '/' || stored === '/preferences' ? stored : '/creer/contenu';
   }
 
   protected async sendEmail(replaceGuest = false): Promise<void> {
@@ -56,7 +56,7 @@ export class SignInPage {
     await this.perform(async () => {
       await this.auth.email(this.emailAddress.value, replaceGuest);
       this.emailSent.set(true);
-    }, 'Le lien n’a pas pu être envoyé. Réessayez.');
+    }, 'Le lien n’est pas envoyé. Vérifiez Internet et réessayez.');
   }
 
   protected async oauth(provider: SignInProvider, replaceGuest = false): Promise<void> {
@@ -64,7 +64,7 @@ export class SignInPage {
     this.pendingProvider.set(provider);
     await this.perform(
       () => this.auth.oauth(provider, replaceGuest),
-      'Connexion indisponible. Réessayez dans un instant.',
+      'Vous n’êtes pas connecté. Vérifiez Internet et réessayez.',
     );
   }
 
@@ -84,7 +84,7 @@ export class SignInPage {
     // Remove provider parameters from history immediately; no arbitrary redirect is accepted.
     window.history.replaceState(window.history.state, '', '/connexion/retour');
     if (!code || params.has('error')) {
-      this.error.set('La connexion a été interrompue. Réessayez.');
+      this.error.set('Vous n’êtes pas encore connecté. Réessayez.');
       return;
     }
     await this.perform(async () => {
@@ -92,12 +92,10 @@ export class SignInPage {
       if (!this.destroyRef.destroyed) {
         const draft = this.draft.draft();
         const ready =
-          this.draft.contentValid() &&
-          this.draft.scheduleValid() &&
-          draft.title.trim().length > 0;
+          this.draft.contentValid() && this.draft.scheduleValid() && draft.title.trim().length > 0;
         await this.router.navigateByUrl(takeAuthReturn(ready), { replaceUrl: true });
       }
-    }, 'La connexion a expiré. Recommencez pour continuer.');
+    }, 'C’était trop long. Recommencez.');
   }
 
   private async perform(action: () => Promise<void>, fallback: string): Promise<void> {
@@ -112,9 +110,7 @@ export class SignInPage {
         return;
       }
       if (error instanceof ServiceUnavailableError) {
-        this.error.set(
-          'Connexion impossible pour le moment. Réessayez, votre brouillon est conservé.',
-        );
+        this.error.set('Vous n’êtes pas connecté. Votre wird est gardé, réessayez.');
       } else {
         this.error.set(fallback);
       }

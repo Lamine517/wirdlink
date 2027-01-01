@@ -1,0 +1,101 @@
+@use '../../../../../styles/mixins';
+
+:host {
+  display: block;
+}
+
+.settings__title {
+  margin: var(--space-24) var(--space-4) var(--space-8);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+}
+
+.settings__group {
+  @include mixins.surface;
+  overflow: hidden;
+}
+
+.settings__row {
+  padding: var(--space-16);
+
+  & + & {
+    border-top: 1px solid var(--color-bg-muted);
+  }
+
+  &--block {
+    display: grid;
+    gap: var(--space-12);
+  }
+
+  p,
+  h3 {
+    margin: 0;
+  }
+
+  .button {
+    width: 100%;
+  }
+}
+
+.settings__label {
+  @include mixins.flex-row(var(--space-12));
+  font-size: var(--font-size-body);
+  font-weight: 800;
+
+  app-icon {
+    color: var(--color-primary);
+  }
+}
+
+.settings__hint {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.settings__choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
+  gap: var(--space-4);
+
+  .button {
+    overflow-wrap: normal;
+    padding-inline: 4px;
+  }
+}
+
+.settings__link {
+  @include mixins.flex-row(var(--space-12));
+  min-height: 56px;
+  padding-block: var(--space-12);
+  color: var(--color-text-primary);
+  font-weight: 800;
+  text-decoration: none;
+
+  app-icon {
+    color: var(--color-primary);
+  }
+
+  span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &:focus-visible {
+    outline-offset: -4px;
+  }
+
+  &:active {
+    background: var(--color-bg-muted);
+  }
+}
+
+.settings__caret:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .settings__link:hover {
+    background: var(--color-bg-muted);
+  }
+}

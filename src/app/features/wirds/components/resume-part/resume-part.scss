@@ -1,0 +1,60 @@
+.resume {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px;
+  align-items: center;
+  gap: var(--space-16);
+  margin: var(--space-12) 0 var(--space-24);
+  padding: var(--space-20);
+  border-radius: var(--radius-large);
+  background: #026780;
+  color: #fff;
+
+  h2,
+  p {
+    margin: 0;
+  }
+
+  h2 {
+    font-size: var(--font-size-body);
+  }
+
+  &--daily {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .button {
+    grid-column: 1 / -1;
+    font-size: var(--font-size-card-title);
+  }
+}
+
+.resume__title {
+  margin-top: var(--space-4);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.resume__text .resume__usual {
+  margin-top: var(--space-8);
+}
+
+.resume__beads {
+  width: 96px;
+  overflow: visible;
+
+  text {
+    fill: #fff;
+    font-size: 27px;
+    font-weight: 800;
+    text-anchor: middle;
+  }
+}
+
+.resume__bead {
+  fill: #4f95a5;
+
+  &--said {
+    fill: #fbc55d;
+  }
+}

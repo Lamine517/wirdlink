@@ -62,7 +62,7 @@ export class AdminTexts {
       await this.config.load(true);
       this.message.set('Textes enregistrés.');
     } catch {
-      this.error.set('Les textes n’ont pas pu être enregistrés. Réessayez.');
+      this.error.set('Les textes ne sont pas enregistrés. Réessayez.');
     } finally {
       this.busy.set(false);
     }

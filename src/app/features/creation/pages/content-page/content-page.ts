@@ -11,16 +11,23 @@ import {
   computed,
   inject,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   CreationDraftStore,
   MAX_WIRD_TARGET,
-  isContentValid,
+  Recurrence,
+  Visibility,
+  todayDate,
 } from '../../data-access/creation-draft';
-import { CreationSteps } from '../../components/creation-steps/creation-steps';
+import { DraftOption } from '../../components/draft-option/draft-option';
+import { PublishDraft } from '../../components/publish-draft/publish-draft';
+import { Icon, IconName } from '../../../../shared/components/icon/icon';
+import { I18nService } from '../../../../core/services/i18n';
+import { addDays, displayDay } from '../../../../core/wird-cycle';
 import { DraftMedia } from '../../components/draft-media/draft-media';
 
 export interface TitleSuggestion {
@@ -29,10 +36,7 @@ export interface TitleSuggestion {
 }
 
 export function normalizeTitle(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLocaleLowerCase('fr');
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('fr');
 }
 
 export function filterTitleSuggestions(
@@ -51,7 +55,16 @@ export function filterTitleSuggestions(
 
 @Component({
   selector: 'app-content-page',
-  imports: [Translate, ReactiveFormsModule, CreationSteps, DraftMedia, DecimalPipe],
+  imports: [
+    Translate,
+    ReactiveFormsModule,
+    RouterLink,
+    Icon,
+    DraftOption,
+    DraftMedia,
+    PublishDraft,
+    DecimalPipe,
+  ],
   templateUrl: './content-page.html',
   styleUrl: './content-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,7 +72,24 @@ export function filterTitleSuggestions(
 export class ContentPage {
   protected readonly store = inject(CreationDraftStore);
   protected readonly targetMaximum = MAX_WIRD_TARGET;
-  private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
+  private readonly config = inject(AppConfig);
+  protected readonly features = this.config.features;
+  private readonly media = viewChildren(DraftMedia);
+  protected readonly recording = computed(() => this.media().some((item) => item.recording()));
+  protected readonly lastMedia = signal<'image' | 'audio' | null>(null);
+  protected readonly today = todayDate();
+  /** « Chaque semaine » stays valid for drafts already started; Friday is the weekly choice. */
+  protected readonly recurrences: Recurrence[] = [
+    'Une fois',
+    'Tous les jours',
+    ...(this.store.draft().recurrence === 'Chaque semaine' ? (['Chaque semaine'] as const) : []),
+    'Chaque vendredi',
+  ];
+  protected readonly visibilityOptions: { value: Visibility; title: string; icon: IconName }[] = [
+    { value: 'public', title: 'Tout le monde', icon: 'users' },
+    { value: 'private', title: 'Avec un code', icon: 'lock' },
+  ];
   protected readonly form = new FormGroup({
     title: new FormControl(this.store.draft().title, {
       nonNullable: true,
@@ -78,19 +108,31 @@ export class ContentPage {
       Validators.min(1),
       Validators.max(MAX_WIRD_TARGET),
     ]),
+    recurrence: new FormControl<Recurrence>(this.store.draft().recurrence, { nonNullable: true }),
+    startDate: new FormControl(this.store.draft().startDate, { nonNullable: true }),
+    endDate: new FormControl(this.store.draft().endDate, { nonNullable: true }),
+    visibility: new FormControl<Visibility>(this.store.draft().visibility, { nonNullable: true }),
   });
   private readonly value = toSignal(this.form.valueChanges, {
     initialValue: this.form.getRawValue(),
   });
-  protected readonly canContinue = computed(() => {
-    const value = this.value();
-    return isContentValid({
-      title: value.title ?? '',
-      description: value.description ?? '',
-      instructions: value.instructions ?? '',
-      target: value.target ?? null,
-    });
+  protected readonly textValue = computed(() => {
+    const draft = this.store.draft();
+    return (draft.description.trim() || (draft.instructions ?? '').trim()).split('\n')[0];
   });
+  protected readonly datesValue = computed(() => {
+    const { startDate, endDate } = this.store.draft();
+    const day = (value: string) =>
+      /^\d{4}-\d{2}-\d{2}$/.test(value) ? displayDay(value, this.i18n.locale()) : '…';
+    if (endDate)
+      return this.i18n.translate('{start} → {end}', { start: day(startDate), end: day(endDate) });
+    return startDate === this.today
+      ? this.i18n.translate('Dès aujourd’hui')
+      : this.i18n.translate('À partir du {day}', { day: day(startDate) });
+  });
+  /** The calendar only shows up for a person who asks for another day. */
+  protected readonly startsLater = signal(this.store.draft().startDate !== this.today);
+  protected readonly hasEnd = signal(this.store.draft().endDate !== '');
   protected readonly targetInvalid = computed(() => {
     const value = this.value().target;
     return (
@@ -102,7 +144,7 @@ export class ContentPage {
   private readonly previousTitles = signal<string[]>([]);
   protected readonly suggestionsOpen = signal(false);
   protected readonly activeIndex = signal(-1);
-  private readonly templates = inject(AppConfig).templates;
+  private readonly templates = this.config.templates;
   private readonly templateTargets = computed(
     () => new Set(this.templates().map((item) => item.target)),
   );
@@ -138,9 +180,11 @@ export class ContentPage {
         /* Suggestions never block writing a title. */
       }
     });
-    this.form.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => this.store.updateContent(this.form.getRawValue()));
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      const { title, description, instructions, target, ...schedule } = this.form.getRawValue();
+      this.store.updateContent({ title, description, instructions, target });
+      this.store.updateSchedule(schedule);
+    });
   }
   protected openSuggestions(): void {
     this.suggestionsOpen.set(true);
@@ -186,10 +230,46 @@ export class ContentPage {
     this.closeSuggestions();
   }
 
-  protected continue(): void {
-    if (this.canContinue()) void this.router.navigate(['/creer/calendrier']);
+  protected rhythmHint(): string {
+    switch (this.value().recurrence) {
+      case 'Tous les jours':
+        return 'On recommence à zéro chaque jour.';
+      case 'Chaque semaine':
+        return 'On recommence à zéro chaque semaine. WirdLink le rappelle la veille.';
+      case 'Chaque vendredi':
+        return 'On recommence à zéro chaque vendredi. WirdLink le rappelle la veille.';
+      default:
+        return 'On lit le total une seule fois.';
+    }
   }
+
+  protected chooseStart(later: boolean): void {
+    if (!later) this.startToday();
+    else if (!this.startsLater()) {
+      this.startsLater.set(true);
+      this.form.controls.startDate.setValue(addDays(this.today, 1));
+    }
+  }
+
+  /** A date is already there, a week later: it can be read, then changed. */
+  protected chooseEnd(end: boolean): void {
+    if (end === this.hasEnd()) return;
+    this.hasEnd.set(end);
+    const start = this.form.controls.startDate.value || this.today;
+    this.form.controls.endDate.setValue(end ? addDays(start, 7) : '');
+  }
+
+  protected startToday(): void {
+    this.startsLater.set(false);
+    const startDate = todayDate();
+    const endDate = this.form.controls.endDate.value;
+    const outdated = endDate !== '' && endDate < startDate;
+    if (outdated) this.hasEnd.set(false);
+    this.form.patchValue({ startDate, endDate: outdated ? '' : endDate });
+  }
+
   protected selectMedia(event: { kind: 'image' | 'audio'; file: File }): void {
+    this.lastMedia.set(event.kind);
     this.store.setMedia(event.kind, event.file);
   }
 }

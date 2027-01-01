@@ -25,7 +25,7 @@ export function groupParts(wirds: Wird[], parts: Part[]): PartGroup[] {
     if (!group) {
       group = {
         wirdId: part.wirdId,
-        title: titles.get(part.wirdId) ?? 'Wird indisponible',
+        title: titles.get(part.wirdId) ?? 'Ce wird n’est pas là',
         parts: [],
         pending: [],
         finished: [],

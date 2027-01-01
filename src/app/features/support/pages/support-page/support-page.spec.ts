@@ -18,9 +18,12 @@ describe('Support page', () => {
 
   it('suggests amounts and accepts another amount within the limits', () => {
     const { fixture, element, wave } = setup();
-    expect(element.querySelectorAll('.support-amounts button').length).toBe(4);
+    expect(element.querySelectorAll('.support-amounts button').length).toBe(5);
     expect(wave().disabled).toBeFalse();
     expect(wave().textContent).toContain('1');
+    expect(element.querySelector('#support-custom')).toBeNull();
+    element.querySelector<HTMLButtonElement>('.support-other')!.click();
+    fixture.detectChanges();
     const input = element.querySelector<HTMLInputElement>('#support-custom')!;
     input.value = '50';
     input.dispatchEvent(new Event('input'));
@@ -42,7 +45,7 @@ describe('Support page', () => {
       orange: false,
     });
     const { fixture, element } = setup();
-    expect(element.querySelectorAll('.support-amounts button').length).toBe(2);
+    expect(element.querySelectorAll('.support-amounts button').length).toBe(3);
     expect(element.querySelector('.payment-method--orange')).toBeNull();
     element.querySelector<HTMLButtonElement>('.payment-method--wave')!.click();
     fixture.detectChanges();

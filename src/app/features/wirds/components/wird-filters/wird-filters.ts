@@ -2,13 +2,11 @@ import { Translate } from '../../../../shared/pipes/translate';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
 import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-sheet';
-import {
-  FilterChip,
-  FilterChips,
-} from '../../../../shared/components/filter-chips/filter-chips';
+import { FilterChip, FilterChips } from '../../../../shared/components/filter-chips/filter-chips';
 import { Wird } from '../../../../core/wird-store';
 
-export type RecurrenceFilter = Wird['recurrence'] | 'all';
+/** « Chaque semaine » also finds the wirds of every Friday. */
+export type RecurrenceFilter = Exclude<Wird['recurrence'], 'Chaque vendredi'> | 'all';
 export type VisibilityFilter = 'all' | 'public' | 'private';
 
 @Component({
@@ -23,9 +21,8 @@ export class WirdFilters {
   readonly visibility = model<VisibilityFilter>('all');
   readonly resultCount = input.required<number>();
   protected readonly recurrenceOptions: { value: RecurrenceFilter; label: string }[] = [
-    { value: 'Tous les jours', label: 'Chaque jour' },
+    { value: 'Tous les jours', label: 'Tous les jours' },
     { value: 'Chaque semaine', label: 'Chaque semaine' },
-    { value: 'Chaque vendredi', label: 'Chaque vendredi' },
     { value: 'Une fois', label: 'Une fois' },
   ];
   protected readonly visibilityOptions: { value: VisibilityFilter; label: string }[] = [

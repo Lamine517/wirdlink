@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { SUPABASE_CLIENT } from '../../../core/supabase/supabase-client';
+import { REPORT_REASONS, ReportReason } from '../../report/data-access/report-reasons';
 import { PassError, PassKind, PassSettings, passErrorCode } from '../../../core/pass/pass-service';
 
 export interface AdminTotals {
@@ -42,6 +43,13 @@ export interface AdminOverview {
   passes: AdminPass[];
 }
 
+/** The database never says who sent a report. */
+export interface AdminReport {
+  reason: ReportReason;
+  message: string;
+  createdAt: string;
+}
+
 /** Private wirds come without title nor description: the team only sees public content. */
 export interface AdminWird {
   id: string;
@@ -53,6 +61,8 @@ export interface AdminWird {
   participants: number;
   hidden: boolean;
   reason: string;
+  reportCount: number;
+  reports: AdminReport[];
 }
 
 export interface AdminMember {
@@ -183,11 +193,24 @@ export class AdminApi {
         participants: count(wird['participants']),
         hidden: wird['hidden'] === true,
         reason: text(wird['reason']),
+        reportCount: count(wird['reportCount']),
+        reports: list(wird['reports']).map((entry) => {
+          const report = row(entry);
+          return {
+            reason:
+              REPORT_REASONS.find((known) => known.value === report['reason'])?.value ?? 'other',
+            message: text(report['message']),
+            createdAt: text(report['createdAt']),
+          };
+        }),
       };
     });
   }
   async hideWird(id: string, reason: string): Promise<void> {
     await this.call('admin_hide_wird', { p_wird: id, p_reason: reason });
+  }
+  async closeReports(id: string): Promise<void> {
+    await this.call('admin_close_reports', { p_wird: id });
   }
   async unhideWird(id: string): Promise<void> {
     await this.call('admin_unhide_wird', { p_wird: id });

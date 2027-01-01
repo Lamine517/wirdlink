@@ -11,7 +11,7 @@ const INDEXABLE_DESCRIPTIONS: Record<string, string> = {
   '/aide':
     'Choisissez un wird, puis Je participe. Choisissez votre quantité et confirmez avec Je commence.',
   '/confidentialite':
-    'Votre brouillon et votre compteur restent sur cet appareil. Vos wirds et vos parts sont enregistrés avec votre session.',
+    'Votre compteur et le wird que vous préparez restent sur ce téléphone. Vos wirds publiés et vos parts sont gardés sur Internet.',
   '/conditions': 'WirdLink est un projet bénévole et gratuit.',
 };
 

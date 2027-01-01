@@ -1,127 +1,138 @@
 <app-back-button />
 <h1>{{ 'Réglages' | t }}</h1>
 @if (!auth.restoring() && !auth.session()) {
-  <section class="surface-card preferences-card publish-banner">
+  <section class="settings__group settings__row settings__row--block publish-banner">
     <p>{{ 'Connectez-vous pour publier votre wird.' | t }}</p>
-    <a class="button button--accent" routerLink="/connexion" (click)="preparePublish()">{{
-      'Continuer pour publier' | t
-    }}</a>
+    <a class="button button--accent" routerLink="/connexion" (click)="preparePublish()"
+      ><app-icon name="signIn" [size]="22" />{{ 'Se connecter' | t }}</a
+    >
   </section>
 }
-<section class="surface-card preferences-card">
-  <h2><app-icon name="world" />{{ 'Langue' | t }}</h2>
-  <fieldset>
-    <legend class="visually-hidden">{{ 'Choisir la langue' | t }}</legend>
-    <div class="appearance-options segmented-choice">
-      @for (language of i18n.languages; track language.value) {
-        <label class="option-choice">
-          <input
-            type="radio"
-            name="language"
-            [value]="language.value"
-            [checked]="i18n.locale() === language.value"
-            (change)="i18n.setLocale(language.value)"
-          />
-          <span class="button button--outline" [attr.lang]="language.value" dir="auto">{{
-            language.label
-          }}</span>
-        </label>
+
+<section aria-labelledby="settings-display">
+  <h2 class="settings__title" id="settings-display">{{ 'Affichage' | t }}</h2>
+  <div class="settings__group">
+    <fieldset class="settings__row settings__row--block">
+      <legend class="visually-hidden">{{ 'Choisir la langue' | t }}</legend>
+      <p class="settings__label" aria-hidden="true">
+        <app-icon name="world" [size]="24" />{{ 'Langue' | t }}
+      </p>
+      <div class="settings__choice segmented-choice">
+        @for (language of i18n.languages; track language.value) {
+          <label class="option-choice">
+            <input
+              type="radio"
+              name="language"
+              [value]="language.value"
+              [checked]="i18n.locale() === language.value"
+              (change)="i18n.setLocale(language.value)"
+            />
+            <span class="button button--outline" [attr.lang]="language.value" dir="auto">{{
+              language.label
+            }}</span>
+          </label>
+        }
+      </div>
+    </fieldset>
+    <fieldset class="settings__row settings__row--block">
+      <legend class="visually-hidden">{{ 'Choisir les couleurs' | t }}</legend>
+      <p class="settings__label" aria-hidden="true">
+        <app-icon name="eye" [size]="24" />{{ 'Couleurs' | t }}
+      </p>
+      <div class="settings__choice segmented-choice">
+        @for (theme of themes; track theme.value) {
+          <label class="option-choice"
+            ><input
+              type="radio"
+              name="appearance"
+              [value]="theme.value"
+              [checked]="appearance.preference() === theme.value"
+              (change)="appearance.setPreference(theme.value)"
+            /><span class="button button--outline">{{ theme.label | t }}</span></label
+          >
+        }
+      </div>
+      @if (appearance.preference() === 'auto') {
+        <p class="settings__hint">{{ 'Comme votre téléphone.' | t }}</p>
       }
-    </div>
-  </fieldset>
+      @if (appearance.warning()) {
+        <p class="settings__hint" role="status">{{ appearance.warning() | t }}</p>
+      }
+    </fieldset>
+  </div>
 </section>
-<section class="surface-card preferences-card">
-  <h2><app-icon name="phone" />{{ 'Apparence' | t }}</h2>
-  <fieldset>
-    <legend class="visually-hidden">{{ 'Choisir le thème' | t }}</legend>
-    <div class="appearance-options segmented-choice">
-      @for (theme of themes; track theme.value) {
-        <label class="option-choice"
+
+<section aria-labelledby="settings-device">
+  <h2 class="settings__title" id="settings-device">{{ 'Sur ce téléphone' | t }}</h2>
+  <div class="settings__group">
+    <div class="settings__row settings__row--block">
+      <h3 class="settings__label"><app-icon name="bell" [size]="24" />{{ 'Les rappels' | t }}</h3>
+      <p class="settings__hint">
+        {{ 'La veille, WirdLink vous dit quel wird recommence quand vous l’ouvrez.' | t }}
+      </p>
+      @if (reminders.permission() === 'default' && reminders.enabled()) {
+        <button class="button button--accent" type="button" (click)="reminders.enable()">
+          <app-icon name="bell" [size]="22" />{{ 'Activer les rappels' | t }}
+        </button>
+      } @else {
+        <label class="switch-field"
+          ><span>{{ 'Recevoir les rappels' | t }}</span
           ><input
-            type="radio"
-            name="appearance"
-            [value]="theme.value"
-            [checked]="appearance.preference() === theme.value"
-            (change)="appearance.setPreference(theme.value)"
-          /><span class="button button--outline">{{ theme.label | t }}</span></label
-        >
+            type="checkbox"
+            role="switch"
+            [checked]="reminders.enabled()"
+            (change)="reminders.setEnabled(!reminders.enabled())"
+        /></label>
       }
     </div>
-  </fieldset>
-  @if (appearance.preference() === 'auto') {
-    <p>{{ 'Suit le thème de votre appareil.' | t }}</p>
-  }
-  @if (appearance.warning()) {
-    <p role="status">{{ appearance.warning() | t }}</p>
-  }
-</section>
-<section class="surface-card preferences-card">
-  <h2><app-icon name="calendar" />{{ 'Les rappels' | t }}</h2>
-  <p>
-    {{ 'La veille d’un nouveau cycle, une notification rappelle que l’objectif recommence.' | t }}
-  </p>
-  @if (reminders.permission() === 'granted') {
-    <p>{{ 'Rappels activés sur cet appareil.' | t }}</p>
-  } @else if (reminders.permission() === 'denied') {
-    <p>
-      {{
-        'Les notifications sont bloquées. Vous pouvez modifier ce choix dans les réglages du navigateur.'
-          | t
-      }}
-    </p>
-    <p>{{ 'Le rappel reste affiché dans WirdLink la veille.' | t }}</p>
-  } @else if (reminders.permission() === 'unsupported') {
-    <p>{{ 'Le rappel reste affiché dans WirdLink la veille.' | t }}</p>
-  } @else {
-    <button class="button button--accent" type="button" (click)="reminders.enable()">
-      <app-icon name="bell" [size]="22" />{{ 'Activer les rappels' | t }}
-    </button>
-  }
-</section>
-<section class="surface-card preferences-card">
-  <h2><app-icon name="phone" />{{ 'Retrouver WirdLink facilement' | t }}</h2>
-  @if (install.installed()) {
-    <p>{{ 'WirdLink est ouvert depuis votre écran d’accueil.' | t }}</p>
-  } @else if (install.available()) {
-    <button
-      class="button button--primary"
-      type="button"
-      [disabled]="install.busy()"
-      (click)="install.install()"
-    >
-      <app-icon name="plus" [size]="22" />{{ 'Ajouter à mon écran d’accueil' | t }}
-    </button>
-  } @else if (ios) {
-    <p>
-      {{
-        'Dans Safari, ouvrez le menu Partager, puis choisissez « Sur l’écran d’accueil » si cette option est proposée.'
-          | t
-      }}
-    </p>
-  } @else {
-    <p>
-      {{
-        'Ouvrez le menu de votre navigateur, puis choisissez l’option d’ajout à l’écran d’accueil si elle est proposée. Vous pouvez aussi garder ce lien dans vos favoris.'
-          | t
-      }}
-    </p>
-  }
-  <p role="status">{{ install.message() | t }}</p>
+    <div class="settings__row settings__row--block">
+      <h3 class="settings__label">
+        <app-icon name="phone" [size]="24" />{{ 'Retrouver WirdLink facilement' | t }}
+      </h3>
+      @if (install.installed()) {
+        <p class="settings__hint">
+          {{ 'WirdLink est ouvert depuis votre écran d’accueil.' | t }}
+        </p>
+      } @else if (install.available()) {
+        <button
+          class="button button--primary"
+          type="button"
+          [disabled]="install.busy()"
+          (click)="install.install()"
+        >
+          <app-icon name="plus" [size]="22" />{{ 'Ajouter à mon écran d’accueil' | t }}
+        </button>
+      } @else if (ios) {
+        <p class="settings__hint">
+          {{
+            'Dans Safari, ouvrez le menu Partager, puis choisissez « Sur l’écran d’accueil » si cette option est proposée.'
+              | t
+          }}
+        </p>
+      } @else {
+        <p class="settings__hint">
+          {{
+            'Ouvrez le menu de votre navigateur, puis choisissez l’option d’ajout à l’écran d’accueil si elle est proposée. Vous pouvez aussi garder ce lien dans vos favoris.'
+              | t
+          }}
+        </p>
+      }
+      @if (install.message()) {
+        <p class="settings__hint" role="status">{{ install.message() | t }}</p>
+      }
+    </div>
+  </div>
 </section>
 
-@if (config.donations().enabled) {
-  <section class="surface-card preferences-card">
-    <h2><app-icon name="heart" />{{ 'Soutenir WirdLink' | t }}</h2>
-    <p>{{ 'WirdLink est gratuit. Vous pouvez aider à couvrir ses frais.' | t }}</p>
-    <a class="button button--outline" routerLink="/soutenir"
-      ><app-icon name="heart" [size]="22" />{{ 'Faire un don' | t }}</a
-    >
-  </section>
-}
-
-<section class="surface-card preferences-card">
-  <h2><app-icon name="book" />{{ 'À propos de WirdLink' | t }}</h2>
-  <a class="preferences-link" routerLink="/aide">{{ 'Aide' | t }}</a>
-  <a class="preferences-link" routerLink="/confidentialite">{{ 'Vos informations' | t }}</a>
-  <a class="preferences-link" routerLink="/conditions">{{ 'Règles d’utilisation' | t }}</a>
+<section aria-labelledby="settings-about">
+  <h2 class="settings__title" id="settings-about">{{ 'À propos de WirdLink' | t }}</h2>
+  <nav class="settings__group" aria-labelledby="settings-about">
+    @for (link of links(); track link.path) {
+      <a class="settings__row settings__link" [routerLink]="link.path">
+        <app-icon [name]="link.icon" [size]="24" />
+        <span>{{ link.label | t }}</span>
+        <app-icon class="settings__caret" name="next" [size]="20" />
+      </a>
+    }
+  </nav>
 </section>

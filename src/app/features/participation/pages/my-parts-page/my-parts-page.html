@@ -6,6 +6,7 @@
   [skeleton]="true"
   [loading]="store.loading() && groups().length === 0"
   [error]="store.error()"
+  [blank]="groups().length === 0"
   retryLabel="Réessayer"
   (retry)="store.refresh()"
 />
@@ -58,6 +59,8 @@
 } @empty {
   @if (groups().length) {
     <app-empty-state
+      icon="assets/icons/phosphor/magnifying-glass.svg"
+      actionIcon="close"
       [title]="'Aucun résultat' | t"
       [description]="'Essayez un autre nom ou un autre wird.' | t"
       [actionLabel]="'Tout afficher' | t"
@@ -65,6 +68,8 @@
     />
   } @else if (!store.loading() && !store.error()) {
     <app-empty-state
+      icon="assets/icons/phosphor/hand.svg"
+      actionIcon="home"
       [title]="'Vous n’avez pas encore participé' | t"
       [description]="'Choisissez un wird et touchez « Je participe ».' | t"
       [actionLabel]="'Voir les wirds' | t"
@@ -108,11 +113,15 @@
       </div>
     </fieldset>
     <button type="button" class="button button--primary" (click)="filterSheet.close()">
-      {{ 'Voir mes parts' | t }} ({{ visibleGroups().length }})
+      <app-icon name="check" [size]="22" />{{ 'Voir mes parts' | t }} ({{ visibleGroups().length }})
     </button>
     @if (filtered()) {
-      <button type="button" class="button button--outline" (click)="state.set('all'); period.set('all')">
-        {{ 'Tout effacer' | t }}
+      <button
+        type="button"
+        class="button button--outline"
+        (click)="state.set('all'); period.set('all')"
+      >
+        <app-icon name="close" [size]="22" />{{ 'Tout effacer' | t }}
       </button>
     }
   </div>

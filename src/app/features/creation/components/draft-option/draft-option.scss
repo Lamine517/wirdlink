@@ -1,0 +1,53 @@
+@use '../../../../../styles/mixins';
+
+:host {
+  display: block;
+  border: 1px solid var(--color-progress-empty);
+  border-radius: var(--radius-large);
+  background: var(--color-bg-surface);
+}
+
+.option summary {
+  @include mixins.flex-row(var(--space-12));
+  min-height: 72px;
+  padding: var(--space-12) var(--space-16);
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  > app-icon {
+    color: var(--color-primary);
+  }
+}
+
+.option__text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.option__value {
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:host-context([dir='rtl']) .option__caret {
+  transform: scaleX(-1);
+}
+
+.option[open] .option__caret,
+:host-context([dir='rtl']) .option[open] .option__caret {
+  transform: rotate(90deg);
+}
+
+.option__content {
+  @include mixins.stack(var(--space-20));
+  padding: var(--space-8) var(--space-16) var(--space-20);
+}

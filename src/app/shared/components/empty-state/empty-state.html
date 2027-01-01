@@ -1,5 +1,18 @@
 <section class="empty-state">
-  <div class="empty-state__icon">
+  <div class="empty-state__picture">
+    <svg viewBox="0 0 160 176" aria-hidden="true">
+      <circle class="empty-state__string" cx="80" cy="74" r="62" />
+      <path class="empty-state__tassel" d="M80 134L72 172H88Z" />
+      @for (bead of beads; track $index) {
+        <circle
+          class="empty-state__bead"
+          [class.empty-state__bead--gold]="bead.gold"
+          [attr.cx]="bead.x"
+          [attr.cy]="bead.y"
+          r="8"
+        />
+      }
+    </svg>
     <span
       class="empty-state__glyph"
       [style.mask-image]="'url(' + icon() + ')'"
@@ -10,9 +23,17 @@
   <p>{{ description() | t }}</p>
   @if (actionLabel()) {
     @if (actionLink(); as link) {
-      <a class="button button--primary" [routerLink]="link">{{ actionLabel() | t }}</a>
+      <a class="button button--accent" [routerLink]="link">
+        @if (actionIcon(); as icon) {
+          <app-icon [name]="icon" [size]="24" />
+        }
+        {{ actionLabel() | t }}
+      </a>
     } @else {
-      <button type="button" class="button button--primary" (click)="actionRequested.emit()">
+      <button type="button" class="button button--accent" (click)="actionRequested.emit()">
+        @if (actionIcon(); as icon) {
+          <app-icon [name]="icon" [size]="24" />
+        }
         {{ actionLabel() | t }}
       </button>
     }

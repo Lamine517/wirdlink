@@ -6,14 +6,14 @@
     @if (shareable()) {
       <app-qr-code [value]="url()" />
     } @else {
-      <app-icon name="phone" [size]="48" /><span>{{ 'Accès local' | t }}</span>
+      <app-icon name="phone" [size]="48" /><span>{{ 'Sur cet ordinateur' | t }}</span>
     }
   </div>
   <p class="desktop-caption">
     {{
       (shareable()
         ? ('Scannez pour ouvrir sur votre téléphone.' | t)
-        : ('Le QR sera disponible sur une adresse accessible au téléphone.' | t)
+        : ('Le code à scanner s’affiche quand WirdLink est sur Internet.' | t)
       ) | t
     }}
   </p>

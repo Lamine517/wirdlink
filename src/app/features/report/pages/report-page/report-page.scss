@@ -1,0 +1,66 @@
+@use '../../../../../styles/mixins';
+
+:host {
+  display: block;
+}
+
+.report {
+  @include mixins.stack(var(--space-24));
+}
+
+.report__wird {
+  margin: 0 0 var(--space-24);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.report__reasons {
+  margin-top: var(--space-8);
+  padding: 0 var(--space-16);
+}
+
+.report__reason {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: 56px;
+  margin: 0;
+  padding: var(--space-12) 0;
+  font-size: var(--font-size-body);
+  cursor: pointer;
+
+  & + & {
+    border-top: 1px solid var(--color-bg-muted);
+  }
+
+  input {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    min-height: 0;
+    margin: 0;
+    accent-color: var(--color-primary);
+  }
+
+  app-icon {
+    color: var(--color-primary);
+  }
+
+  span {
+    min-width: 0;
+  }
+}
+
+.report__private {
+  @include mixins.flex-row(var(--space-8));
+  margin: 0;
+}
+
+.report__action {
+  display: grid;
+  gap: var(--space-8);
+
+  p {
+    margin: 0;
+  }
+}

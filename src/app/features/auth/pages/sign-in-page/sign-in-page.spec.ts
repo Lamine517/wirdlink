@@ -44,7 +44,7 @@ describe('Responsible sign-in screens', () => {
     harness.detectChanges();
     expect(gateway.signInWithProvider).toHaveBeenCalledOnceWith('google', false);
     expect(gateway.requestCode).not.toHaveBeenCalled();
-    expect(harness.routeNativeElement!.textContent).toContain('votre brouillon est conservé');
+    expect(harness.routeNativeElement!.textContent).toContain('Votre wird est gardé');
   });
 
   it('validates email and sends a link without granting a session', async () => {
@@ -67,7 +67,7 @@ describe('Responsible sign-in screens', () => {
     harness.detectChanges();
     expect(gateway.signInWithEmail).toHaveBeenCalledOnceWith('awa@example.com', false);
     expect(TestBed.inject(AuthFlow).session()).toBeNull();
-    expect(harness.routeNativeElement!.textContent).toContain('Consultez votre boîte mail');
+    expect(harness.routeNativeElement!.textContent).toContain('Ouvrez vos emails');
     expect(TestBed.inject(CreationDraftStore).hasDraft()).toBeTrue();
   });
 
@@ -82,7 +82,7 @@ describe('Responsible sign-in screens', () => {
     await harness.fixture.whenStable();
     harness.detectChanges();
     expect(harness.routeNativeElement!.querySelector('#auth-email')).not.toBeNull();
-    expect(harness.routeNativeElement!.textContent).toContain('Le lien n’a pas pu être envoyé');
+    expect(harness.routeNativeElement!.textContent).toContain('Le lien n’est pas envoyé');
     expect(TestBed.inject(CreationDraftStore).hasDraft()).toBeTrue();
     expect(TestBed.inject(AuthFlow).session()).toBeNull();
   });
@@ -97,7 +97,7 @@ describe('Responsible sign-in screens', () => {
     harness.detectChanges();
     expect(history.calls.argsFor(0).slice(1)).toEqual(['', '/connexion/retour']);
     expect(gateway.completeSignIn).toHaveBeenCalledOnceWith('test-callback');
-    expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('Votre aperçu');
+    expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('Mon wird');
   });
 
   it('opens sign-in without a draft and returns home afterwards', async () => {
@@ -109,6 +109,6 @@ describe('Responsible sign-in screens', () => {
     await harness.navigateByUrl('/connexion/retour?code=home-return');
     await harness.fixture.whenStable();
     harness.detectChanges();
-    expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('Mes wirds');
+    expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('Les wirds');
   });
 });

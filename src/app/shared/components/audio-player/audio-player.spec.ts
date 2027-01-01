@@ -43,13 +43,21 @@ describe('Audio button', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[role=alert]')?.textContent).toContain(
-      'indisponible',
+      'On ne peut pas écouter',
     );
     audio.dispatchEvent(new Event('play'));
     fixture.detectChanges();
     audio.dispatchEvent(new Event('ended'));
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('button').textContent).toContain('Écouter');
+  });
+  it('stays quiet when the voice cannot load before anyone asked for it', () => {
+    const fixture = TestBed.createComponent(AudioPlayer);
+    fixture.componentRef.setInput('source', 'data:audio/wav;base64,');
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('audio').dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role=alert]')).toBeNull();
   });
   it('formats duration safely', () => {
     expect(formatAudioTime(65.9)).toBe('1:05');

@@ -11,8 +11,7 @@ import { RouterLink } from '@angular/router';
       [replaceUrl]="true"
       [class.wird-tabs__active]="active() === 'wird'"
       [attr.aria-current]="active() === 'wird' ? 'page' : null"
-      >{{ 'Le wird' | t }}</a
-    ><a
+      >{{ 'Le wird' | t }}</a><a
       [routerLink]="['/wird', wirdId(), 'participants']"
       [replaceUrl]="true"
       [class.wird-tabs__active]="active() === 'participants'"
@@ -27,17 +26,18 @@ import { RouterLink } from '@angular/router';
     }
     .wird-tabs {
       display: flex;
+      flex-wrap: wrap;
       padding: 4px;
       gap: 4px;
       background: var(--color-bg-muted);
       border-radius: var(--radius-medium);
     }
     .wird-tabs a {
-      flex: 1;
+      flex: 1 1 auto;
       display: grid;
       place-items: center;
       text-align: center;
-      min-width: 0;
+      min-width: min(100%, 7.5rem);
       min-height: 48px;
       padding: 8px;
       font-size: var(--font-size-small);

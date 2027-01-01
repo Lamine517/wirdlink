@@ -112,7 +112,7 @@ export class AdminCreators {
       this.error.set(
         error instanceof PassError && error.code === 'founders_full'
           ? 'Toutes les places de fondateur sont prises.'
-          : 'Le pass n’a pas pu être enregistré. Réessayez.',
+          : 'Le pass n’est pas enregistré. Réessayez.',
       );
     } finally {
       this.busy.set(false);
@@ -135,7 +135,7 @@ export class AdminCreators {
       sheet.close();
       this.changed.emit();
     } catch {
-      this.error.set('Le pass n’a pas pu être annulé. Réessayez.');
+      this.error.set('Le pass n’est pas annulé. Réessayez.');
     } finally {
       this.busy.set(false);
     }
