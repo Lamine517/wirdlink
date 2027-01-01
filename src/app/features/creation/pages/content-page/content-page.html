@@ -1,4 +1,8 @@
-<a class="back-link" routerLink="/creer"><app-icon name="back" [size]="24" />{{ 'Retour' | t }}</a>
+<div class="page-back">
+  <a class="back-link" routerLink="/creer"
+    ><app-icon name="back" [size]="24" /><span class="back-link__label">{{ 'Retour' | t }}</span></a
+  >
+</div>
 <h1>{{ 'Mon wird' | t }}</h1>
 @if (store.warning()) {
   <p class="feedback" role="status">{{ store.warning() | t }}</p>
@@ -60,6 +64,42 @@
       </p>
     }
   </div>
+  @if (prefilled) {
+    <ng-container [ngTemplateOutlet]="textOption" />
+  }
+  <ng-template #textOption>
+    <app-draft-option
+      icon="text"
+      [label]="(prefilled ? 'Texte à lire' : 'Texte') | t"
+      [value]="textValue() || ('Écrivez une explication' | t)"
+    >
+      <div class="field-group">
+        <label for="draft-description">{{ 'Explication' | t }}</label><textarea
+          id="draft-description"
+          formControlName="description"
+          [rows]="prefilled ? 10 : 3"
+          maxlength="1000"
+          dir="auto"
+          [placeholder]="'Ex. Un wird pour notre famille, à partager ce vendredi.' | t"
+        ></textarea>
+      </div>
+      <div class="field-group">
+        <label for="draft-instructions">{{ 'À lire avant de commencer' | t }}</label>
+        <p id="instructions-hint" class="text-secondary">
+          {{ 'Ces lectures ne comptent pas dans le total.' | t }}
+        </p>
+        <textarea
+          id="draft-instructions"
+          formControlName="instructions"
+          rows="4"
+          maxlength="1000"
+          dir="auto"
+          [placeholder]="'Ex. Fatiha ×1, Salatoul Fatihi ×7, Astaghfiroullah ×100.' | t"
+          aria-describedby="instructions-hint"
+        ></textarea>
+      </div>
+    </app-draft-option>
+  </ng-template>
   <div class="field-group">
     <label for="draft-target">{{ 'Combien en tout ?' | t }}</label><input
       id="draft-target"
@@ -202,37 +242,9 @@
         />
       </app-draft-option>
     }
-    <app-draft-option
-      icon="text"
-      [label]="'Texte' | t"
-      [value]="textValue() || ('Écrivez une explication' | t)"
-    >
-      <div class="field-group">
-        <label for="draft-description">{{ 'Explication' | t }}</label><textarea
-          id="draft-description"
-          formControlName="description"
-          rows="3"
-          maxlength="1000"
-          dir="auto"
-          [placeholder]="'Ex. Un wird pour notre famille, à partager ce vendredi.' | t"
-        ></textarea>
-      </div>
-      <div class="field-group">
-        <label for="draft-instructions">{{ 'À lire avant de commencer' | t }}</label>
-        <p id="instructions-hint" class="text-secondary">
-          {{ 'Ces lectures ne comptent pas dans le total.' | t }}
-        </p>
-        <textarea
-          id="draft-instructions"
-          formControlName="instructions"
-          rows="4"
-          maxlength="1000"
-          dir="auto"
-          [placeholder]="'Ex. Fatiha ×1, Salatoul Fatihi ×7, Astaghfiroullah ×100.' | t"
-          aria-describedby="instructions-hint"
-        ></textarea>
-      </div>
-    </app-draft-option>
+    @if (!prefilled) {
+      <ng-container [ngTemplateOutlet]="textOption" />
+    }
     <app-draft-option
       [icon]="store.draft().visibility === 'public' ? 'users' : 'lock'"
       [label]="'Qui peut voir ?' | t"

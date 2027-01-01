@@ -1,61 +1,40 @@
-<article
-  class="surface-card part-group"
-  [class.part-group--progress]="state() === 'progress'"
-  [class.part-group--done]="state() === 'done'"
->
-  <header class="part-group__header">
-    <h2>
-      <a class="part-group__title" [routerLink]="['/wird', group().wirdId]">{{ group().title }}</a>
-    </h2>
-    <span
-      class="status-chip"
-      [class.status-chip--progress]="state() === 'progress'"
-      [class.status-chip--done]="state() === 'done'"
-    >
-      @if (state() === 'done') {
-        <app-icon name="check" [size]="16" />
-      }
-      {{ stateLabel() | t }}
-    </span>
-  </header>
-
-  @for (part of group().pending; track part.id) {
-    @let counted = progress().get(part.id) ?? 0;
-    <div class="part-row">
-      <p class="part-row__amount">
-        <strong>{{ part.quantity | number }}</strong> {{ 'lectures' | t }}
-        @if (part.name) {
-          <span class="part-row__name">· {{ part.name }}</span>
-        }
-      </p>
-      @if (counted > 0) {
-        <div
-          class="part-row__meter"
-          role="progressbar"
-          [attr.aria-label]="'Lectures comptées' | t"
-          aria-valuemin="0"
-          [attr.aria-valuemax]="part.quantity"
-          [attr.aria-valuenow]="counted"
-        >
-          <span [style.width.%]="(counted / part.quantity) * 100"></span>
-        </div>
-        <p class="part-row__counted">
-          {{ '{count} sur {target} comptées' | t: { count: counted, target: part.quantity } }}
+@for (part of group().pending; track part.id) {
+  @let counted = progress().get(part.id) ?? 0;
+  <article class="surface-card part-card">
+    <div class="part-card__head">
+      <app-bead-ring class="part-card__ring" [total]="part.quantity" [count]="counted" />
+      <div>
+        <h3>
+          <a class="part-card__title" dir="auto" [routerLink]="['/wird', part.wirdId]">{{
+            group().title
+          }}</a>
+        </h3>
+        <p class="part-card__left">
+          <span aria-hidden="true">{{
+            (counted > 0 ? 'lectures encore à lire' : 'lectures à lire') | t
+          }}</span><span class="visually-hidden">{{
+            'Encore {count} à lire' | t: { count: part.quantity - counted }
+          }}</span>
+          @if (part.name) {
+            · {{ part.name }}
+          }
         </p>
-      }
+      </div>
+    </div>
+    <div class="part-card__actions">
       @if (tasbih() && !(options.own() && counted === 0)) {
         <a class="button button--accent" [routerLink]="['/mes-parts', part.id, 'compteur']"
           ><app-icon name="play" [size]="24" />{{
-            counted === 0 ? ('Commencer' | t) : ('Reprendre' | t)
+            (counted === 0 ? 'Commencer' : 'Reprendre') | t
           }}</a
         >
         <button
           type="button"
-          class="part-row__finish"
+          class="part-card__other"
           [disabled]="disabled()"
           (click)="finishRequested.emit(part)"
         >
-          <app-icon name="check" [size]="18" />{{ 'J’ai déjà fini' | t }}
+          <app-icon name="check" [size]="20" />{{ 'J’ai fini' | t }}
         </button>
       } @else {
         <button
@@ -64,41 +43,14 @@
           [disabled]="disabled()"
           (click)="finishRequested.emit(part)"
         >
-          <app-icon name="check" [size]="22" />{{ 'J’ai fini' | t }}
+          <app-icon name="check" [size]="24" />{{ 'J’ai fini' | t }}
         </button>
         @if (tasbih()) {
-          <a class="part-row__finish" [routerLink]="['/mes-parts', part.id, 'compteur']">
-            <app-icon name="hand" [size]="18" />{{ 'Voir ma part' | t }}
+          <a class="part-card__other" [routerLink]="['/mes-parts', part.id, 'compteur']">
+            <app-icon name="hand" [size]="20" />{{ 'Voir ma part' | t }}
           </a>
         }
       }
     </div>
-  }
-
-  @if (group().finished.length) {
-    <details class="part-group__details">
-      <summary>
-        <app-icon name="next" [size]="16" />
-        <span
-          ><strong>{{ group().finishedQuantity | number }}</strong> {{ 'lus' | t }} ·
-          {{ group().finished.length }}
-          {{
-            (group().finished.length > 1
-              ? ('participations terminées' | t)
-              : ('participation terminée' | t)
-            ) | t
-          }}</span
-        >
-      </summary>
-      <ul>
-        @for (part of group().finished; track part.id) {
-          <li>
-            <span>{{ part.name || ('Sans nom' | t) }}</span><strong
-              >{{ part.quantity | number }} {{ 'lus' | t }}</strong
-            >
-          </li>
-        }
-      </ul>
-    </details>
-  }
-</article>
+  </article>
+}

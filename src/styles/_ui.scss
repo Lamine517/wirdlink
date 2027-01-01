@@ -230,10 +230,11 @@ button {
   }
 }
 
-/* The top of a page follows the person: gone while reading down, back on the way up. */
+/* The top of a page follows the person: the title of the page stays in sight, with the arrow.
+   On the home page, the logo leaves while reading down and comes back on the way up. */
 @media (min-height: 500px) {
   .app-page-view > * > .page-header,
-  .app-page-view > * > app-back-button,
+  .app-page-view > * > :is(app-back-button, .page-back),
   .wird-header__toolbar {
     --header-gap: var(--space-16);
     position: sticky;
@@ -250,13 +251,13 @@ button {
   }
   .is-scrolled {
     .page-header,
-    .app-page-view > * > app-back-button,
+    .app-page-view > * > :is(app-back-button, .page-back),
     .wird-header__toolbar {
       border-bottom-color: var(--color-bg-muted);
     }
   }
-  /* A wird keeps its name in sight: the arrow stays, the name replaces « Retour ». */
-  .is-titled .wird-header__toolbar {
+  /* The arrow stays, the name of the page replaces « Retour ». */
+  .is-titled :is(.wird-header__toolbar, app-back-button, .page-back) {
     .back-link__label {
       position: absolute;
       width: 1px;
@@ -272,10 +273,51 @@ button {
     }
   }
   .is-reading {
-    .page-header:not(:focus-within),
-    .app-page-view > * > app-back-button:not(:focus-within) {
+    .page-header:not(:focus-within) {
       transform: translateY(-110%);
     }
+  }
+
+  .title-bar {
+    position: sticky;
+    top: calc(var(--space-16) * -1);
+    z-index: 3;
+    height: 0;
+    margin-block: calc(var(--space-16) * -1) var(--space-16);
+    pointer-events: none;
+
+    span {
+      position: absolute;
+      top: 0;
+      inset-inline: calc(var(--space-16) * -1);
+      overflow: hidden;
+      padding: 22px var(--space-16) 19px;
+      border-bottom: 1px solid var(--color-bg-muted);
+      background: var(--color-bg-app);
+      font-size: 1.125rem;
+      font-weight: tokens.$font-weight-extrabold;
+      line-height: 1.5;
+      text-align: start;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    span:empty {
+      display: none;
+    }
+  }
+  /* Next to an arrow, the name starts after it, on the same line. */
+  .app-shell__content:has(.app-page-view > * > :is(app-back-button, .page-back)) .title-bar span {
+    top: 2px;
+    inset-inline: 48px 0;
+    padding: 20px 0 15px;
+    border: 0;
+    background: transparent;
+  }
+}
+@media not all and (min-height: 500px) {
+  .title-bar {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

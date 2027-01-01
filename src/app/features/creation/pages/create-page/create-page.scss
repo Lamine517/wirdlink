@@ -38,6 +38,9 @@
 }
 
 .template-card__content strong {
+  color: var(--color-text-primary);
+  font-size: 1.125rem;
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
@@ -48,24 +51,26 @@
   gap: var(--space-12);
 }
 
-.template-card__arabic {
+.template-card__content > .template-card__arabic {
   display: block;
   color: var(--color-primary);
   font-size: 1.25rem;
   font-weight: 700;
   line-height: 1.8;
-  text-align: end;
+  text-align: start;
 }
 
 .template-card__content > .template-card__latin {
-  color: var(--color-accent);
-  font-size: 1.0625rem;
-  font-weight: 800;
+  color: var(--color-text-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .template-card__content > .template-card__meaning {
   display: -webkit-box;
   overflow: hidden;
+  overflow-wrap: anywhere;
   color: var(--color-text-secondary);
   font-weight: 600;
   -webkit-box-orient: vertical;

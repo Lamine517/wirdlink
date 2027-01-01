@@ -7,9 +7,9 @@ import { Appearance } from './core/services/appearance';
 import { NavigationHistory } from './core/services/navigation-history';
 import { DeviceInstall } from './core/services/device-install';
 import { NetworkStatus } from './core/services/network-status';
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { filter, map, tap } from 'rxjs';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Icon } from './shared/components/icon/icon';
 import { DesktopIntro } from './shared/components/desktop-companion/desktop-intro';
 import { DesktopShare } from './shared/components/desktop-companion/desktop-share';
@@ -83,12 +83,25 @@ export class App {
   protected readonly appearance = inject(Appearance);
   private readonly destroyRef = inject(DestroyRef);
   private routeActivated = false;
+  /** Until the first page is there, a slow connection must not look like an empty app. */
+  protected readonly opened = signal(false);
   private pageAnimation?: Animation;
   private readonly pageView = viewChild<ElementRef<HTMLElement>>('pageView');
   private readonly content = viewChild<ElementRef<HTMLElement>>('content');
   private readonly phoneFrame = window.matchMedia('(max-width: 699px)');
 
+  /** Where the person was on each page, to find the same place on the way back. */
+  private readonly places = new Map<string, number>();
+
   constructor() {
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationStart),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
+        this.places.set(this.url(), this.content()?.nativeElement.scrollTop ?? 0);
+      });
     afterNextRender(() => this.followVisibleScreen());
   }
 
@@ -118,13 +131,24 @@ export class App {
     });
   }
 
+  /** Touching the tab already open goes back to the top, as in other phone apps. */
+  protected backToTop(path: string): void {
+    if (this.url().split(/[?#]/)[0] !== path) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.content()?.nativeElement.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+  }
+
   protected resetScroll(): void {
     const animate = this.routeActivated;
     this.routeActivated = true;
+    this.opened.set(true);
     queueMicrotask(() => {
       if (this.destroyRef.destroyed) return;
       const content = this.content()?.nativeElement;
-      content?.scrollTo({ top: 0 });
+      const place = this.navigation.returning() ? (this.places.get(this.router.url) ?? 0) : 0;
+      content?.scrollTo({ top: place });
+      // The page may still be drawing its list.
+      if (place) requestAnimationFrame(() => content?.scrollTo({ top: place }));
       content?.focus({ preventScroll: true });
       this.pageAnimation?.cancel();
       const page = this.pageView()?.nativeElement;

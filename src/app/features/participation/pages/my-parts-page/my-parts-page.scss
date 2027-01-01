@@ -28,7 +28,8 @@
     padding: var(--space-8) 0;
     border: 0;
     background: transparent;
-    font-size: var(--font-size-small);
+    // Under 16px, an iPhone zooms the page.
+    font-size: 1rem;
   }
 
   input:focus-visible {
@@ -37,16 +38,48 @@
 }
 
 .parts-section {
-  margin-top: var(--space-16);
+  margin-top: var(--space-24);
 }
 
 .parts-section__title {
   margin: 0 0 var(--space-8);
+  font-size: var(--font-size-card-title);
+}
+
+.parts-done {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li + li {
+    border-top: 1px solid var(--color-bg-muted);
+  }
+}
+
+.parts-done__row {
+  @include mixins.flex-row(var(--space-12));
+  min-height: 56px;
+  padding: var(--space-8) 0;
+  color: var(--color-text-primary);
+  text-decoration: none;
+
+  app-icon {
+    flex-shrink: 0;
+    color: var(--color-primary);
+  }
+}
+
+.parts-done__title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 800;
+}
+
+.parts-done__count {
+  flex-shrink: 0;
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .parts-filter {

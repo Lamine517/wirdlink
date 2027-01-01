@@ -19,17 +19,33 @@ describe('My grouped parts', () => {
     }
     store.reserve('salat-fatihi', 5, 'Awa');
     const harness = await RouterTestingHarness.create('/mes-parts');
-    const cards = harness.routeNativeElement!.querySelectorAll('article');
-    expect(cards.length).toBe(2);
-    expect(cards[0].textContent).toContain('À lire');
-    expect(cards[1].textContent).toContain('Fini');
-    expect(cards[1].textContent).toContain('360');
+    const root = harness.routeNativeElement!;
+    const pending = () => root.querySelectorAll('app-part-card article');
+    const done = () => root.querySelectorAll('.parts-done li');
+    expect(pending().length).toBe(1);
+    expect(pending()[0].textContent).toContain('Encore 5 à lire');
+    expect(done().length).toBe(1);
+    expect(done()[0].textContent).toContain('360');
+    // A short list needs no search; a long one does.
+    expect(root.querySelector('#parts-search')).toBeNull();
+    store.parts.update((parts) => [
+      ...parts,
+      ...['a', 'b', 'c', 'd', 'e'].map((id) => ({
+        id,
+        wirdId: id,
+        quantity: 1,
+        name: '',
+        finished: true,
+      })),
+    ]);
+    harness.detectChanges();
     const search = harness.routeNativeElement!.querySelector<HTMLInputElement>('#parts-search')!;
     search.value = 'mamy';
     search.dispatchEvent(new Event('input'));
     harness.detectChanges();
-    expect(harness.routeNativeElement!.querySelectorAll('article').length).toBe(1);
-    expect(harness.routeNativeElement!.querySelector('article')?.textContent).toContain('360');
+    expect(pending().length).toBe(0);
+    expect(done().length).toBe(1);
+    expect(done()[0].textContent).toContain('360');
     search.value = 'inconnu';
     search.dispatchEvent(new Event('input'));
     harness.detectChanges();

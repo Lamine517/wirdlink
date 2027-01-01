@@ -67,13 +67,15 @@ export const DEFAULT_DONATIONS: DonationSettings = {
   orange: true,
 };
 
-const EMPTY_TEMPLATE_TEXT: TemplateText = { ar: '', latin: '', fr: '', en: '' };
+const NO_TEXT: TemplateText = { ar: '', latin: '', fr: '', en: '' };
 
+/** Names only. The creation page adds their texts, from `written-templates.ts`. */
 export const DEFAULT_TEMPLATES: WirdTemplate[] = [
-  { id: 'salat', title: 'Salat ala Nabi', target: 1000, icon: 'prayer', text: EMPTY_TEMPLATE_TEXT },
-  { id: 'fatiha', title: 'Al Fatiha', target: 100, icon: 'book', text: EMPTY_TEMPLATE_TEXT },
-  { id: 'istighfar', title: 'Istighfar', target: 1000, icon: 'heart', text: EMPTY_TEMPLATE_TEXT },
-  { id: 'tahlil', title: 'Tahlil', target: 1000, icon: 'tap', text: EMPTY_TEMPLATE_TEXT },
+  { id: 'salat', title: 'Salat ala Nabi', target: 1000, icon: 'prayer', text: NO_TEXT },
+  { id: 'fatihi', title: 'Salatoul Fatihi', target: 1000, icon: 'prayer', text: NO_TEXT },
+  { id: 'fatiha', title: 'Al Fatiha', target: 100, icon: 'book', text: NO_TEXT },
+  { id: 'istighfar', title: 'Istighfar', target: 1000, icon: 'heart', text: NO_TEXT },
+  { id: 'tahlil', title: 'Tahlil', target: 1000, icon: 'tap', text: NO_TEXT },
 ];
 
 export const DEFAULT_FEATURES: FeatureSettings = { tasbih: true, photo: true, audio: true };

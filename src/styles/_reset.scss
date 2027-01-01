@@ -13,6 +13,28 @@ select {
   font: inherit;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Controls answer like those of a phone app: no grey flash, no zoom on a double tap,
+   no text selected by a long press. */
+a,
+button,
+label,
+summary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+summary,
+nav a {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 button {
   cursor: pointer;
 }

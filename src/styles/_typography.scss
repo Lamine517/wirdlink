@@ -58,6 +58,12 @@ h2 {
   font-size: var(--font-size-card-title);
 }
 
+// Only two weights exist; « bolder » would ask for a third.
+b,
+strong {
+  font-weight: tokens.$font-weight-extrabold;
+}
+
 a {
   color: var(--color-primary);
 }

@@ -1,10 +1,12 @@
+import { DEFAULT_TEMPLATES } from '../../../../core/config/app-config';
+import { WRITTEN_TEMPLATES } from '../../data-access/written-templates';
 import { I18nService } from '../../../../core/services/i18n';
 import { WIRD_TEST_PROVIDER } from '../../../../testing/wird-fixtures.spec';
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { appConfig } from '../../../../app.config';
 import { CreationDraftStore } from '../../data-access/creation-draft';
-import { AppConfig } from '../../../../core/config/app-config';
+import { AppConfig, templateDescription } from '../../../../core/config/app-config';
 import { FRONTEND_GATEWAY } from '../../../../core/services/frontend-gateway';
 import { gatewayStub } from '../../../../testing/frontend-gateway.spec';
 
@@ -83,6 +85,28 @@ describe('Creation flow', () => {
     expect(draft.target).toBe(41);
     expect(draft.description).toBe(
       'دلائل الخيرات\n\nDalāʾil al-Khayrāt\n\nRecueil de prières sur le Prophète',
+    );
+  });
+
+  it('fills the new wird with the formula, its pronunciation and its meaning', async () => {
+    const harness = await RouterTestingHarness.create('/creer');
+    expect(WRITTEN_TEMPLATES.map(({ id, title, target }) => [id, title, target])).toEqual(
+      DEFAULT_TEMPLATES.map(({ id, title, target }) => [id, title, target]),
+    );
+    for (const template of WRITTEN_TEMPLATES) {
+      const description = templateDescription(template.text, 'fr');
+      expect(description).withContext(template.id).toContain(template.text.ar);
+      expect(description).withContext(template.id).toContain(template.text.latin);
+      expect(description).withContext(template.id).toContain(template.text.fr);
+      expect(description.length).toBeLessThanOrEqual(1000);
+    }
+    templateButton(harness, 'Istighfar').click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    const options = harness.routeNativeElement!.querySelectorAll('app-draft-option');
+    expect(options[0].textContent).toContain('Texte à lire');
+    expect(TestBed.inject(CreationDraftStore).draft().description).toBe(
+      'أَسْتَغْفِرُ اللَّهَ\n\nAstaghfiroullah\n\nJe demande pardon à Allah.',
     );
   });
 

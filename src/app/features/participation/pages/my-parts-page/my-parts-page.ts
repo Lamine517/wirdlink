@@ -5,9 +5,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Icon } from '../../../../shared/components/icon/icon';
 import {
-  PART_PERIODS,
   PartGroup,
-  PartPeriod,
   PartPeriodFilter,
   PartStateFilter,
   groupParts,
@@ -15,26 +13,21 @@ import {
   lastPartDay,
   matchesPartPeriod,
   matchesPartSearch,
-  partPeriod,
   sortByState,
 } from '../../data-access/part-groups';
 import { dakarToday } from '../../../../core/wird-cycle';
 
-const PERIOD_LABELS: Record<PartPeriod, string> = {
-  today: 'Aujourd’hui',
-  yesterday: 'Hier',
-  week: 'Cette semaine',
-  month: 'Ce mois-ci',
-  older: 'Plus ancien',
-};
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
 import { BottomSheet } from '../../../../shared/components/bottom-sheet/bottom-sheet';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NetworkStatus } from '../../../../core/services/network-status';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Part, WirdStore } from '../../../../core/wird-store';
 import { PartCard } from '../../components/part-card/part-card';
 import { FilterChip, FilterChips } from '../../../../shared/components/filter-chips/filter-chips';
+
+/** Searching only helps once the list is long. */
+const SEARCH_FROM = 7;
 
 @Component({
   selector: 'app-my-parts-page',
@@ -47,6 +40,7 @@ import { FilterChip, FilterChips } from '../../../../shared/components/filter-ch
     Icon,
     BottomSheet,
     FilterChips,
+    RouterLink,
   ],
   templateUrl: './my-parts-page.html',
   styleUrl: './my-parts-page.scss',
@@ -96,27 +90,31 @@ export class MyPartsPage {
       (group) =>
         matchesPartSearch(group, this.query()) &&
         matchesPartPeriod(group, this.period(), this.today) &&
-        (this.state() === 'all' || groupState(group, progress) === this.state()),
+        (this.state() === 'all' ||
+          (this.state() === 'done'
+            ? group.finished.length > 0
+            : groupState(group, progress) === this.state())),
     );
   });
-  protected readonly sections = computed(() => {
-    const progress = this.counter.progress();
-    const byPeriod = new Map<PartPeriod, PartGroup[]>();
-    for (const group of this.visibleGroups()) {
-      const period = partPeriod(group, this.today);
-      byPeriod.set(period, [...(byPeriod.get(period) ?? []), group]);
-    }
-    return PART_PERIODS.filter((period) => byPeriod.has(period)).map((period) => ({
-      period,
-      label: PERIOD_LABELS[period],
-      groups: sortByState(
-        byPeriod
-          .get(period)!
-          .sort((a, b) => (lastPartDay(b) ?? '').localeCompare(lastPartDay(a) ?? '')),
-        progress,
-      ),
-    }));
-  });
+  protected readonly searchable = computed(() => this.groups().length >= SEARCH_FROM);
+  private readonly recent = computed(() =>
+    [...this.visibleGroups()].sort((a, b) =>
+      (lastPartDay(b) ?? '').localeCompare(lastPartDay(a) ?? ''),
+    ),
+  );
+  protected readonly pending = computed(() =>
+    this.state() === 'done'
+      ? []
+      : sortByState(
+          this.recent().filter((group) => group.pending.length > 0),
+          this.counter.progress(),
+        ),
+  );
+  protected readonly done = computed(() =>
+    this.state() === 'all' || this.state() === 'done'
+      ? this.recent().filter((group) => group.finished.length > 0)
+      : [],
+  );
 
   protected clearFilters(): void {
     this.search.setValue('');

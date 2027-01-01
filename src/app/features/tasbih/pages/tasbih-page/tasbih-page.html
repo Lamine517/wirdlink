@@ -47,11 +47,23 @@
           }
           <button
             type="button"
-            class="tasbih__tool tasbih__count-here"
+            class="tasbih__ours"
             [disabled]="finishing()"
             (click)="options.setOwn(false)"
           >
-            <app-icon name="tap" [size]="22" />{{ 'Compter ici' | t }}
+            <svg viewBox="0 0 120 56" aria-hidden="true">
+              <path class="tasbih__ours-string" d="M0 14Q60 62 120 14" />
+              @for (bead of previewBeads; track bead.x) {
+                <circle
+                  class="tasbih__ours-bead"
+                  [class.tasbih__ours-bead--said]="bead.said"
+                  [attr.cx]="bead.x"
+                  [attr.cy]="bead.y"
+                  r="8"
+                />
+              }
+            </svg>
+            {{ 'Utiliser notre tasbih' | t }}
           </button>
         </section>
       } @else {
@@ -86,7 +98,7 @@
               </button>
             } @else {
               <button type="button" class="tasbih__tool tasbih__own" (click)="options.setOwn(true)">
-                <app-icon name="tasbih" [size]="22" />{{ 'J’ai mon tasbih' | t }}
+                <app-icon name="hand" [size]="22" />{{ 'J’ai mon tasbih' | t }}
               </button>
             }
           </div>

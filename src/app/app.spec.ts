@@ -1,3 +1,4 @@
+import { chosenQuantity, quantityField } from './testing/quantity-field.spec';
 import { WIRD_TEST_PROVIDER } from './testing/wird-fixtures.spec';
 import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
@@ -35,8 +36,8 @@ describe('WirdLink navigation', () => {
     expect(element.querySelectorAll('nav a').length).toBe(4);
     expect([...element.querySelectorAll('nav a')].map((link) => link.textContent?.trim())).toEqual([
       'Accueil',
-      'Tasbih',
       'Mes parts',
+      'Tasbih',
       'Créer',
     ]);
   });
@@ -44,7 +45,7 @@ describe('WirdLink navigation', () => {
   it('takes a part and completes it through the participant screens', async () => {
     const harness = await RouterTestingHarness.create('/wird/salat-nabi');
     const form = harness.routeNativeElement!.querySelector('form')!;
-    const input = form.querySelector<HTMLInputElement>('#quantity')!;
+    const input = quantityField(harness);
     input.value = '10';
     input.dispatchEvent(new Event('input'));
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
@@ -66,7 +67,7 @@ describe('WirdLink navigation', () => {
     const harness = await RouterTestingHarness.create('/wird/salat-nabi');
     harness.detectChanges();
     const root = harness.routeNativeElement!;
-    expect(root.querySelector<HTMLInputElement>('#quantity')!.value).toBe('50');
+    expect(chosenQuantity(harness)).toBe('50');
     expect(
       root.querySelector<HTMLButtonElement>('.participation-form__submit')!.disabled,
     ).toBeFalse();
@@ -111,7 +112,7 @@ describe('WirdLink navigation', () => {
   });
   it('explains invalid input without creating a part', async () => {
     const harness = await RouterTestingHarness.create('/wird/salat-nabi');
-    const input = harness.routeNativeElement!.querySelector<HTMLInputElement>('#quantity')!;
+    const input = quantityField(harness);
     input.value = '401';
     input.dispatchEvent(new Event('input'));
     harness
@@ -149,13 +150,11 @@ describe('WirdLink navigation', () => {
     ];
     buttons.find((button) => button.value === 'all')!.click();
     harness.detectChanges();
-    expect(harness.routeNativeElement!.querySelector<HTMLInputElement>('#quantity')!.value).toBe(
-      '400',
-    );
+    expect(chosenQuantity(harness)).toBe('Tout (400)');
   });
   it('marks an excessive quantity immediately and clears the error after correction', async () => {
     const harness = await RouterTestingHarness.create('/wird/salat-nabi');
-    const input = harness.routeNativeElement!.querySelector<HTMLInputElement>('#quantity')!;
+    const input = quantityField(harness);
     input.value = '1500';
     input.dispatchEvent(new Event('input'));
     harness.detectChanges();
@@ -181,7 +180,7 @@ describe('WirdLink navigation', () => {
     ).toBe('/');
     await harness.navigateByUrl('/creer');
     expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('Créer un wird');
-    expect(harness.routeNativeElement!.querySelectorAll('.template-card').length).toBe(5);
+    expect(harness.routeNativeElement!.querySelectorAll('.template-card').length).toBe(6);
   });
 
   it('clears filter choices and closes the sheet on backdrop interaction', async () => {

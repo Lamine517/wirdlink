@@ -19,7 +19,8 @@ Cette décision révise la navigation de la décision 0001 et le compteur de la 
 
 ## Décision
 
-- Quatre onglets : Accueil, Tasbih, Mes parts, Créer. L'onglet Tasbih suit l'option `tasbih`.
+- Quatre onglets : Accueil, Mes parts, Tasbih, Créer (Tasbih passé en troisième le 1er janvier 2027,
+  pour garder « Mes parts » près de l’accueil). L'onglet Tasbih suit l'option `tasbih`.
 - Trois modèles (Perles, Rond, Compteur), choisis une fois pour tous les compteurs. Une roue dentée
   ouvre les réglages ; le son de fin double la vibration, peu fiable sur iPhone.
 - Après « Je commence », le compteur s'ouvre directement.

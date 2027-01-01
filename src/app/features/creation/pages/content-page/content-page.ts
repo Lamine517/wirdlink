@@ -3,7 +3,7 @@ import { signal } from '@angular/core';
 import { WIRD_REPOSITORY } from '../../../../core/services/wird-repository';
 import { AuthFlow } from '../../../auth/data-access/auth-flow';
 import { AppConfig } from '../../../../core/config/app-config';
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -56,6 +56,7 @@ export function filterTitleSuggestions(
 @Component({
   selector: 'app-content-page',
   imports: [
+    NgTemplateOutlet,
     Translate,
     ReactiveFormsModule,
     RouterLink,
@@ -90,6 +91,8 @@ export class ContentPage {
     { value: 'public', title: 'Tout le monde', icon: 'users' },
     { value: 'private', title: 'Avec un code', icon: 'lock' },
   ];
+  /** A model brings its text: it is shown right under the name, not among the extras. */
+  protected readonly prefilled = this.store.draft().description.trim() !== '';
   protected readonly form = new FormGroup({
     title: new FormControl(this.store.draft().title, {
       nonNullable: true,

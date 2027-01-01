@@ -4,7 +4,18 @@ import { inject } from '@angular/core';
 import { Translate } from '../../../../shared/pipes/translate';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { suggestQuantities } from './quantity-suggestions';
-import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
@@ -16,12 +27,23 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 })
 export class QuantityPicker {
   private readonly i18n = inject(I18nService);
+  private readonly injector = inject(Injector);
+  private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
   readonly control = input.required<FormControl<number | null>>();
   readonly target = input.required<number>();
   protected readonly suggestions = computed(() => suggestQuantities(this.target(), this.maximum()));
   readonly maximum = input.required<number>();
 
   protected readonly currentValue = signal<number | null>(null);
+  protected readonly other = signal(false);
+  /** The field opens on request, or when the current number is not one of the choices. */
+  protected readonly showsField = computed(() => {
+    const value = this.currentValue();
+    return (
+      this.other() ||
+      (value !== null && value !== this.maximum() && !this.suggestions().includes(value))
+    );
+  });
   protected readonly hasInteracted = signal(false);
   protected readonly validationMessage = computed(() => {
     if (!this.hasInteracted()) return '';
@@ -49,10 +71,20 @@ export class QuantityPicker {
     });
   }
 
-  protected setQuantity(value: number): void {
+  protected choose(value: number): void {
+    this.other.set(false);
     this.control().setValue(value);
   }
+
+  protected chooseOther(): void {
+    this.other.set(true);
+    afterNextRender(() => this.field()?.nativeElement.select(), { injector: this.injector });
+  }
+
   protected adjust(amount: number): void {
-    this.setQuantity(Math.max(1, (this.control().value ?? 0) + amount));
+    this.other.set(true);
+    this.control().setValue(
+      Math.min(this.maximum(), Math.max(1, (this.control().value ?? 0) + amount)),
+    );
   }
 }
